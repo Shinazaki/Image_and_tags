@@ -1,4 +1,4 @@
-from fastapi import APIRouter
+from fastapi import APIRouter,HTTPException
 from Models.test import users
 
 from Schemas.UserScheme import AddUser, GetUser
@@ -20,3 +20,10 @@ async def registr(user : AddUser):
         "password" : user.password
     })
     return({"success" : True})
+
+@router.get("/user/{user_id}",summary="Get user")
+async def get_user(user_id : int):
+    for user in users:
+        if user["id"] == user_id:
+            return user
+    raise HTTPException(status_code=404,detail="User not found")    
