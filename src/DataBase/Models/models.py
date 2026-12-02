@@ -2,11 +2,15 @@ from sqlalchemy.ext.asyncio import create_async_engine,async_sessionmaker
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 from sqlalchemy import String,DateTime,BigInteger,ForeignKey,Boolean,func
 from datetime import datetime
-import asyncio
 
 engine = create_async_engine(url = "postgresql+asyncpg://project:oppai@localhost:5432/images_tag_db")
 
-session = async_sessionmaker(engine)
+session = async_sessionmaker(engine,expire_on_commit=False)
+
+async def get_session():
+    with session() as new_sessition:
+        yield new_sessition
+        
 
 class Base(DeclarativeBase):
     pass
@@ -20,6 +24,7 @@ class User(Base):
     surname : Mapped[str] = mapped_column(String(length=32))
     email: Mapped[str] = mapped_column(String(length=32),unique=True)
     role: Mapped[str] = mapped_column(String(length=16),default="user")
+    password_hash: Mapped[str] = mapped_column(String(length=128))
 
 class Post(Base):
     __tablename__ = "post"
@@ -46,4 +51,5 @@ class PostAndTags(Base):
 
 async def create_db():
     async with engine.begin() as connection:
+        # await connection.run_sync(Base.metadata.drop_all)
         await connection.run_sync(Base.metadata.create_all)

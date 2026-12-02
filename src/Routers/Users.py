@@ -1,7 +1,14 @@
-from fastapi import APIRouter,HTTPException
+from fastapi import APIRouter,HTTPException,Depends
 users = []
 
-from Schemas.UserScheme import AddUser, GetUser
+from Schemas.UserScheme import UserAddScheme,UserGetScheme
+
+from typing import Annotated
+
+from sqlalchemy.ext.asyncio import AsyncSession
+from DataBase.Models.models import get_session
+
+SessionDep = Annotated[AsyncSession,Depends(get_session)]
 
 router = APIRouter(
     prefix="/auth",
@@ -9,14 +16,12 @@ router = APIRouter(
 )
 
 @router.post("/register", summary="Registration")
-async def registr(user : AddUser):
+async def registr(user : UserAddScheme):
     users.append({
         "id" : len(users)+1,
-        "username" : user.nickname,
+        "username" : user.username,
         "name" : user.name,
         "surname" : user.surname,
-        "course" : user.course,
-        "group" : user.group,
         "password" : user.password
     })
     return({"success" : True})

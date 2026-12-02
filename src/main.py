@@ -1,10 +1,10 @@
-from fastapi import FastAPI
+from fastapi import FastAPI,Depends
 from Routers import Users
+
+from DataBase.Models.models import create_db
 
 import asyncio
 import uvicorn
-
-from DataBase.Models.models import create_db
 
 app = FastAPI()
 app.include_router(Users.router)
