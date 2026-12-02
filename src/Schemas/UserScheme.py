@@ -1,12 +1,11 @@
 from pydantic import BaseModel,Field,EmailStr
 
 class UserSchema(BaseModel):
-    nickname : str = Field(min_length=5, max_length=20)
-    name : str
-    surname : str
-    course : int = Field(ge=1,le = 4)
-    group : int = Field(ge=1,le = 100)
-
+    username : str = Field(min_length=3, max_length=32)
+    name : str = Field(min_length=3, max_length=32)
+    surname : str = Field(min_length=3, max_length=32)
+    email: EmailStr
+                                       
 class AddUser(UserSchema):
     password : str = Field(min_length=8, max_length=32)
 

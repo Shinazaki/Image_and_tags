@@ -1,10 +1,10 @@
 from fastapi import APIRouter,HTTPException
-from Models.test import users
+users = []
 
 from Schemas.UserScheme import AddUser, GetUser
 
 router = APIRouter(
-    prefix="/users",
+    prefix="/auth",
     tags=["Users"],
 )
 
