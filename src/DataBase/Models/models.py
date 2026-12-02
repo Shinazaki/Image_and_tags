@@ -8,8 +8,8 @@ engine = create_async_engine(url = "postgresql+asyncpg://project:oppai@localhost
 session = async_sessionmaker(engine,expire_on_commit=False)
 
 async def get_session():
-    with session() as new_sessition:
-        yield new_sessition
+    with session() as new_session:
+        yield new_session
         
 
 class Base(DeclarativeBase):
