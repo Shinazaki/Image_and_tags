@@ -1,8 +1,10 @@
 from fastapi import APIRouter,HTTPException,Depends
 
-from Schemas.UserScheme import UserAddScheme
+from Schemas.UserScheme import UserAddScheme,UserLoginScheme
 from DataBase.Models.models import User,get_session
-from DataBase.Repositories.querries import get_email,get_username
+from DataBase.Repositories.querries import get_email,get_username,get_hash
+
+from Dependencies.password_hash import hashing_password,verify_password
 
 from typing import Annotated
 
@@ -26,15 +28,18 @@ async def registr(data : UserAddScheme,session:SessionDep):
         name = data.name,
         surname = data.surname,
         email = data.email,
-        password_hash = data.password
+        password_hash = hashing_password(data.password)
     )
     session.add(new_user)
     await session.commit()
     return({"Success" : True})
 
-@router.get("/user/{user_id}",summary="Get user")
-async def get_user(user_id : int,session:SessionDep):
-    result = await session.get(User,user_id)
-    if result:
-        return result
-    raise HTTPException(status_code=404,detail="User not found")    
+@router.post("/login", summary="Login")
+async def login(data: UserLoginScheme):
+    hash = await get_hash(data.username)
+    if not hash:
+        raise HTTPException(status_code=401, detail="Wrong username or password")
+    if verify_password(data.password,hash):
+        return {"JWT": "exists"}
+    raise HTTPException(status_code=401,detail="Wrong username or password")
+    

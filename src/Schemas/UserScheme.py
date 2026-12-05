@@ -4,7 +4,7 @@ class UserSchema(BaseModel):
     username : str = Field(min_length=3, max_length=32)
     name : str = Field(min_length=3, max_length=32)
     surname : str = Field(min_length=3, max_length=32)
-    email: EmailStr
+    email: EmailStr = Field(max_length=32)
 
     @field_validator("email")
     @classmethod
@@ -12,7 +12,7 @@ class UserSchema(BaseModel):
         email_lower = value.lower()
 
         if not email_lower.startswith("rct."):
-            raise ValueError("Почта должна начинаться с 'rct._'")
+            raise ValueError("Почта должна начинаться с 'rct.'")
 
         if not email_lower.endswith("@bsu.by"):
             raise ValueError("Разрешена регистрация только с доменом '@bsu.by'")
@@ -22,5 +22,12 @@ class UserSchema(BaseModel):
 class UserAddScheme(UserSchema):
     password : str = Field(min_length=8, max_length=32)
 
-class UserGetScheme(UserSchema):
-    id : int = Field(ge=0)
+class UserReadScheme(UserSchema):
+    id: int
+    role: str
+       
+class UserLoginScheme(BaseModel):
+    username : str = Field(min_length=3, max_length=32)
+    password : str = Field(min_length=8, max_length=32)    
+
+ 
