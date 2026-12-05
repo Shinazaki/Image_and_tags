@@ -5,11 +5,11 @@ from datetime import datetime
 
 engine = create_async_engine(url = "postgresql+asyncpg://project:oppai@localhost:5432/images_tag_db")
 
-session = async_sessionmaker(engine,expire_on_commit=False)
+new_session = async_sessionmaker(engine,expire_on_commit=False)
 
 async def get_session():
-    with session() as new_session:
-        yield new_session
+    async with new_session() as session:
+        yield session
         
 
 class Base(DeclarativeBase):
@@ -30,7 +30,7 @@ class Post(Base):
     __tablename__ = "post"
 
     id : Mapped[int] = mapped_column(primary_key=True)
-    user_id: Mapped[int] = mapped_column(BigInteger,ForeignKey("user.id"),index=True) 
+    user_id: Mapped[int] = mapped_column(BigInteger,ForeignKey("user.id",ondelete="CASCADE"),index=True) 
     name :  Mapped[str] = mapped_column(String(length=32))
     description : Mapped[str] = mapped_column(String(length=128))
     created_at : Mapped[datetime] = mapped_column(DateTime(timezone=True),server_default=func.now())
@@ -46,8 +46,8 @@ class Tag(Base):
 class PostAndTags(Base):
     __tablename__ = "post_and_tags"
     id : Mapped[int] = mapped_column(primary_key=True)   
-    tag_id: Mapped[int] = mapped_column(BigInteger,ForeignKey("tag.id"),index=True) 
-    post_id: Mapped[int] = mapped_column(BigInteger,ForeignKey("post.id"),index=True)    
+    tag_id: Mapped[int] = mapped_column(BigInteger,ForeignKey("tag.id",ondelete="CASCADE"),index=True) 
+    post_id: Mapped[int] = mapped_column(BigInteger,ForeignKey("post.id",ondelete="CASCADE"),index=True)    
 
 async def create_db():
     async with engine.begin() as connection:
