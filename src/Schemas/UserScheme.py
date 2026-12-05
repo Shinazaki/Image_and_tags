@@ -11,7 +11,7 @@ class UserSchema(BaseModel):
     def validate_email(cls, value: str) -> str:
         email_lower = value.lower()
 
-        if not email_lower.startswith("rct._"):
+        if not email_lower.startswith("rct."):
             raise ValueError("Почта должна начинаться с 'rct._'")
 
         if not email_lower.endswith("@bsu.by"):
