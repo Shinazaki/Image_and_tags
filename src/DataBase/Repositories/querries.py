@@ -1,17 +1,24 @@
-from DataBase.Models.models import new_session,User
-from sqlalchemy import select
+from DataBase.Models.models import User,SessionDep
+from typing import Annotated
+from fastapi import Depends
+from sqlalchemy import select,or_
 
-async def get_email(value:str) -> str|None:
-    async with new_session() as session:
-        querry = select(User.email).where(User.email == value)
-        return await session.scalar(querry)
+class BaseRepository():
+    def __init__(self,session:SessionDep):
+        self.session = session
 
-async def get_username(value:str) -> str|None:
-    async with new_session() as session:
-        querry = select(User.username).where(User.username == value)
-        return await session.scalar(querry)    
+class UserRepository(BaseRepository):
 
-async def get_hash(username: str) -> str|None:
-    async with new_session() as session:
+    async def add_user(self,user:User):
+        self.session.add(user)
+        await self.session.commit()
+
+    async def check_user_exists(self,email:str,username:str)-> User|None:
+        querry = select(User).where(or_(User.email == email,User.username == username))
+        return (await self.session.scalars(querry)).first()
+
+    async def get_password_hash(self,username: str) -> str|None:
         querry = select(User.password_hash).where(User.username == username)
-        return await session.scalar(querry)
+        return await self.session.scalar(querry)
+
+UserRepoDep = Annotated[UserRepository,Depends()]    

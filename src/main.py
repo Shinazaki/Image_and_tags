@@ -1,4 +1,4 @@
-from fastapi import FastAPI,Depends
+from fastapi import FastAPI
 from Routers import Users
 
 from DataBase.Models.models import create_db

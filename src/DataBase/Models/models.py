@@ -1,7 +1,9 @@
-from sqlalchemy.ext.asyncio import create_async_engine,async_sessionmaker
+from sqlalchemy.ext.asyncio import create_async_engine,async_sessionmaker,AsyncSession
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 from sqlalchemy import String,DateTime,BigInteger,ForeignKey,Boolean,func
 from datetime import datetime
+from fastapi import Depends
+from typing import Annotated
 
 engine = create_async_engine(url = "postgresql+asyncpg://project:oppai@localhost:5432/images_tag_db")
 
@@ -10,7 +12,8 @@ new_session = async_sessionmaker(engine,expire_on_commit=False)
 async def get_session():
     async with new_session() as session:
         yield session
-        
+
+SessionDep = Annotated[AsyncSession,Depends(get_session)]        
 
 class Base(DeclarativeBase):
     pass
