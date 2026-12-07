@@ -4,8 +4,12 @@ from sqlalchemy import String,DateTime,BigInteger,ForeignKey,Boolean,func
 from datetime import datetime
 from fastapi import Depends
 from typing import Annotated
+import os 
+from dotenv import load_dotenv
 
-engine = create_async_engine(url = "postgresql+asyncpg://project:oppai@localhost:5432/images_tag_db")
+load_dotenv()
+URL = os.getenv("DB_URL")
+engine = create_async_engine(URL)
 
 new_session = async_sessionmaker(engine,expire_on_commit=False)
 
@@ -28,6 +32,7 @@ class User(Base):
     email: Mapped[str] = mapped_column(String(length=32),unique=True)
     role: Mapped[str] = mapped_column(String(length=16),default="user")
     password_hash: Mapped[str] = mapped_column(String(length=128))
+    is_verified: Mapped[bool] = mapped_column(default=False)
 
 class Post(Base):
     __tablename__ = "post"
