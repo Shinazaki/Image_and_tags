@@ -6,7 +6,7 @@ import os
 
 load_dotenv()
 
-SECRET_KEY = os.getenv("SECRET_KEY")
+SECRET_KEY = os.getenv("SECRET_KEY_EMAIL")
 ALGORITHM = "HS256"
 
 def create_token(email : str) -> str:
