@@ -1,3 +1,5 @@
 back_end
 __pycache__
 docker-compose.yml
+.env
+.vscode
