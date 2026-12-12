@@ -32,7 +32,7 @@ def _set_auth_cookies(response: Response, access_token: str, refresh_token: str)
         secure=COOKIE_SECURE,
         samesite="lax",
         max_age=REFRESH_EXPIRE_SECONDS,
-        path="/auth",
+        path="/auth/refresh",
     )
 
 
