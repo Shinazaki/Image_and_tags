@@ -1,43 +1,50 @@
 import os
 import uuid
-from datetime import datetime,timedelta,timezone
+from datetime import datetime, timedelta, timezone
+
 import jwt
-from fastapi import HTTPException
 from dotenv import load_dotenv
+from fastapi import HTTPException
 
 load_dotenv()
 
 SECRET_KEY = os.getenv("SECRET_KEY_JWT")
 ALGORITHM = "HS256"
-ACCESS_EXPIRE_MINUTES = os.getenv("ACCESS_EXPIRE_MINUTES")
-REFRESH_EXPIRE_DAYS = os.getenv("REFRESH_EXPIRE_DAYS")
+ACCESS_EXPIRE_MINUTES = int(os.getenv("ACCESS_EXPIRE_MINUTES", "15"))
+REFRESH_EXPIRE_DAYS = int(os.getenv("REFRESH_EXPIRE_DAYS", "7"))
 
-def create_access_token(user_id:int) -> str:
+ACCESS_EXPIRE_SECONDS = ACCESS_EXPIRE_MINUTES * 60
+REFRESH_EXPIRE_SECONDS = REFRESH_EXPIRE_DAYS * 24 * 60 * 60
+
+
+def create_access_token(user_id: int) -> str:
     expire = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_EXPIRE_MINUTES)
     payload = {
-        "sub" : str(user_id),
+        "sub": str(user_id),
         "type": "access",
-        "exp" : expire
+        "exp": expire,
     }
-    return jwt.encode(payload,SECRET_KEY,ALGORITHM)
+    return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
 
-def create_refresh_token(user_id: int)-> tuple[str,str]:
+
+def create_refresh_token(user_id: int) -> tuple[str, str]:
     jti = str(uuid.uuid4())
     expire = datetime.now(timezone.utc) + timedelta(days=REFRESH_EXPIRE_DAYS)
     payload = {
         "sub": str(user_id),
         "jti": jti,
         "type": "refresh",
-        "exp": expire
+        "exp": expire,
     }
-    token = jwt.encode(payload,SECRET_KEY,ALGORITHM)
-    return token,jti
+    token = jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
+    return token, jti
 
-def decode_token(token:str,expected_type: str) -> dict:
+
+def decode_token(token: str, expected_type: str) -> dict:
     try:
-        payload = jwt.decode(token,SECRET_KEY,ALGORITHM)
-        if payload["type"] != expected_type:
-            raise HTTPException(status_code=401,detail="Invalid token type")
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        if payload.get("type") != expected_type:
+            raise HTTPException(status_code=401, detail="Invalid token type")
         if not payload.get("sub"):
             raise HTTPException(status_code=401, detail="Invalid token payload")
         return payload
