@@ -47,8 +47,8 @@ class AuthService:
         if not user.is_verified:
             raise HTTPException(status_code=403, detail="Email is not verified")
 
-        access_token = create_access_token(user.id)
-        refresh_token, jti = create_refresh_token(user.id)
+        access_token = create_access_token(user.id, user.role)
+        refresh_token, jti = create_refresh_token(user.id, user.role)
         await self.token_repo.save_refresh_token(jti, user.id, REFRESH_EXPIRE_SECONDS)
         return access_token, refresh_token
 
@@ -72,8 +72,8 @@ class AuthService:
             raise HTTPException(status_code=401, detail="User not found or not verified")
 
         await self.token_repo.delete_refresh_token(jti)
-        new_access_token = create_access_token(user.id)
-        new_refresh_token, new_jti = create_refresh_token(user.id)
+        new_access_token = create_access_token(user.id, user.role)
+        new_refresh_token, new_jti = create_refresh_token(user.id, user.role)
         await self.token_repo.save_refresh_token(new_jti, user.id, REFRESH_EXPIRE_SECONDS)
         return new_access_token, new_refresh_token
 

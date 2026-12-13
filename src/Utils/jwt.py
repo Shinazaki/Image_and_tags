@@ -17,21 +17,23 @@ ACCESS_EXPIRE_SECONDS = ACCESS_EXPIRE_MINUTES * 60
 REFRESH_EXPIRE_SECONDS = REFRESH_EXPIRE_DAYS * 24 * 60 * 60
 
 
-def create_access_token(user_id: int) -> str:
+def create_access_token(user_id: int, role: str) -> str:
     expire = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_EXPIRE_MINUTES)
     payload = {
         "sub": str(user_id),
+        "role": role,
         "type": "access",
         "exp": expire,
     }
     return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
 
 
-def create_refresh_token(user_id: int) -> tuple[str, str]:
+def create_refresh_token(user_id: int, role: str) -> tuple[str, str]:
     jti = str(uuid.uuid4())
     expire = datetime.now(timezone.utc) + timedelta(days=REFRESH_EXPIRE_DAYS)
     payload = {
         "sub": str(user_id),
+        "role": role,
         "jti": jti,
         "type": "refresh",
         "exp": expire,
@@ -46,6 +48,8 @@ def decode_token(token: str, expected_type: str) -> dict:
         if payload.get("type") != expected_type:
             raise HTTPException(status_code=401, detail="Invalid token type")
         if not payload.get("sub"):
+            raise HTTPException(status_code=401, detail="Invalid token payload")
+        if expected_type == "access" and not payload.get("role"):
             raise HTTPException(status_code=401, detail="Invalid token payload")
         return payload
     except jwt.ExpiredSignatureError:
