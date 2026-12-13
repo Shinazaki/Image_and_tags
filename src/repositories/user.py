@@ -41,5 +41,9 @@ class UserRepository(BaseRepository):
         await self.session.commit()
         return True
 
+    async def update_password(self, user: User, hashed_password: str) -> None:
+        user.password_hash = hashed_password
+        await self.session.commit()
+
 
 UserRepoDep = Annotated[UserRepository, Depends()]

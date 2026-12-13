@@ -2,9 +2,10 @@ from typing import Annotated
 
 from fastapi import BackgroundTasks, Depends, HTTPException
 
+from models.models import User
 from repositories.token import TokenRepoDep
 from repositories.user import UserRepoDep
-from schemas.user import UserAddScheme, UserLoginScheme
+from schemas.user import ChangePasswordScheme, UserAddScheme, UserLoginScheme
 from utils.email_verification import create_token, decode_token
 from utils.jwt import (
     REFRESH_EXPIRE_SECONDS,
@@ -87,6 +88,18 @@ class AuthService:
                 await self.token_repo.delete_refresh_token(jti)
         except HTTPException:
             pass
+
+    async def change_password(self, current_user: User, data: ChangePasswordScheme) -> dict:
+        if not verify_password(data.old_password, current_user.password_hash):
+            raise HTTPException(status_code=400, detail="Wrong old password")
+        if data.old_password == data.new_password:
+            raise HTTPException(
+                status_code=400,
+                detail="New password must be different from the old password",
+            )
+
+        await self.repo.update_password(current_user, hashing_password(data.new_password))
+        return {"message": "Password successfully changed"}
 
 
 AuthServiceDep = Annotated[AuthService, Depends()]
