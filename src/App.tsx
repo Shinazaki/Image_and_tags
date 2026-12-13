@@ -6,6 +6,8 @@ import {
   useNavigate,
 } from "react-router-dom";
 import HomePage from "./pages/home/HomePage";
+import LoginPage from "./pages/login/LoginPage";
+import RegisterPage from "./pages/register/RegisterPage";
 import NotFoundPage from "./pages/not-found/NotFoundPage";
 import "./App.css";
 import { Header } from "./components/common/header/Header";
@@ -37,6 +39,8 @@ function App() {
       <main>
         <Routes>
           <Route path="/" element={<HomePage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>
