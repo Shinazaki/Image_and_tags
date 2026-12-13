@@ -1,17 +1,17 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-// https://vite.dev/config/
+const backendTarget = 'http://localhost:8000'
+const apiPrefixes = ['/auth', '/posts', '/tags', '/admin']
+
 export default defineConfig({
   plugins: [react()],
   server: {
-    proxy: {
-      // /api/auth/login -> http://localhost:8000/auth/login
-      '/api': {
-        target: 'http://localhost:8000',
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/api/, ''),
-      },
-    },
+    proxy: Object.fromEntries(
+      apiPrefixes.map((prefix) => [
+        prefix,
+        { target: backendTarget, changeOrigin: true },
+      ]),
+    ),
   },
 })

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
-import { Link, Navigate, useNavigate } from "react-router-dom";
-import { getAuthErrorMessage } from "../../api/auth";
+import { Navigate, useNavigate } from "react-router-dom";
+import { getRequestErrorMessage } from "../../api/errors";
 import { createPost } from "../../api/posts";
 import { useAuth } from "../../auth/AuthContext";
 import styles from "./CreatePostPage.module.css";
@@ -139,7 +139,7 @@ const CreatePostPage = () => {
         fileInputRef.current.value = "";
       }
     } catch (err) {
-      setError(getAuthErrorMessage(err));
+      setError(getRequestErrorMessage(err));
     } finally {
       setIsLoading(false);
     }

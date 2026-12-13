@@ -1,0 +1,37 @@
+.post_card {
+  position: relative;
+  min-width: 0;
+  aspect-ratio: 1 / 1.08;
+  border-radius: 12px;
+  margin-bottom: 1rem;
+}
+
+.post_subtitles {
+  width: 100%;
+  display: inline-flex;
+  justify-content: space-between;
+}
+
+.post_name {
+  margin-left: 0.5rem;
+}
+
+.post_author {
+  color: #afafaf;
+  margin-right: 0.5rem;
+}
+
+.image_placeholder {
+  background-color: #d9d9d9;
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.image_placeholder img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}

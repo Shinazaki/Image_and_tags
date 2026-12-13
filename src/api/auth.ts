@@ -1,5 +1,6 @@
 import axios from "axios";
 import { apiClient } from "./client";
+import { getRequestErrorMessage } from "./errors";
 
 export interface RegisterPayload {
   username: string;
@@ -35,38 +36,10 @@ export const logoutUser = async (): Promise<AuthResponse> => {
   return response.data;
 };
 
-interface ValidationError {
-  msg?: string;
-}
-
 export const getAuthErrorMessage = (error: unknown): string => {
-  if (axios.isAxiosError(error)) {
-    if (!error.response) {
-      return "Не удалось подключиться к серверу";
-    }
-
-    if (error.response.status == 401) {
-      return "Неверное имя или пароль";
-    }
-
-    const detail: unknown = error.response.data?.detail;
-
-    if (typeof detail === "string") {
-      return detail;
-    }
-
-    if (Array.isArray(detail)) {
-      const messages = detail
-        .map((item: ValidationError | null) => item?.msg)
-        .filter((message): message is string => Boolean(message));
-
-      if (messages.length > 0) {
-        return messages.join("; ");
-      }
-    }
-
-    return `Ошибка запроса (${error.response.status})`;
+  if (axios.isAxiosError(error) && error.response?.status === 401) {
+    return "Неверное имя или пароль";
   }
 
-  return error instanceof Error ? error.message : "Неизвестная ошибка";
+  return getRequestErrorMessage(error);
 };

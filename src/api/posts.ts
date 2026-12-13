@@ -29,6 +29,20 @@ export interface CreatePostPayload {
   image: File;
 }
 
+export interface GetPostsParams {
+  page?: number;
+  limit?: number;
+  signal?: AbortSignal;
+}
+
+export interface PaginatedPosts {
+  items: Post[];
+  total: number;
+  page: number;
+  limit: number;
+  pages: number;
+}
+
 export const createPost = async (data: CreatePostPayload): Promise<Post> => {
   const formData = new FormData();
   formData.append("name", data.name);
@@ -41,5 +55,17 @@ export const createPost = async (data: CreatePostPayload): Promise<Post> => {
   formData.append("image", data.image);
 
   const response = await apiClient.post<Post>("/posts", formData);
+  return response.data;
+};
+
+export const getPosts = async ({
+  page = 1,
+  limit = 9,
+  signal,
+}: GetPostsParams = {}): Promise<PaginatedPosts> => {
+  const response = await apiClient.get<PaginatedPosts>("/posts", {
+    params: { page, limit },
+    signal,
+  });
   return response.data;
 };

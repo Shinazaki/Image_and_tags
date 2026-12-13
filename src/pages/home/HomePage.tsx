@@ -1,21 +1,20 @@
-import { useState } from "react";
 import styles from "./HomePage.module.css";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../auth/AuthContext";
+import { PostCard } from "../../components/common/post-card/PostCard";
+import { usePostsFeed } from "../../hooks/usePostsFeed";
 
-const MOCK_POSTS = Array.from({ length: 9 }, (_, i) => ({
-  id: i,
-  imageUrl: "",
-  name: "test",
-}));
+const SKELETON_COUNT = 9;
 
 export const HomePage = () => {
-  const [sortOrder, setSortOrder] = useState<"newest" | "oldest">("newest");
   const navigate = useNavigate();
-  const toggleSort = () => {
-    setSortOrder((prev) => (prev === "newest" ? "oldest" : "newest"));
-  };
   const { user } = useAuth();
+  const { posts, isLoading, error, hasMore, loadMore, retry } = usePostsFeed();
+
+  const isInitialLoading = isLoading && posts.length === 0;
+  const isEmpty = !isLoading && !error && posts.length === 0;
+  const showLoadMore = hasMore && !error && posts.length > 0;
+
   return (
     <div className={styles.home_page}>
       <img
@@ -26,17 +25,6 @@ export const HomePage = () => {
 
       <div className={styles.content_wrapper}>
         <div className={styles.controls_bar}>
-          <button
-            type="button"
-            className={styles.sort_button}
-            onClick={toggleSort}
-          >
-            <span>
-              Сортировка:{" "}
-              {sortOrder === "newest" ? "Сначала новые" : "Сначала старые"}
-            </span>
-            <span className={styles.sort_icon}>⇅</span>
-          </button>
           {user ? (
             <button
               type="button"
@@ -49,17 +37,45 @@ export const HomePage = () => {
         </div>
 
         <div className={styles.posts_grid}>
-          {MOCK_POSTS.map((post) => (
-            <article key={post.id} className={styles.post_card}>
-              <div className={styles.image_placeholder}>
-                {post.imageUrl && (
-                  <img src={post.imageUrl} alt={`Пост ${post.id}`} />
-                )}
-              </div>
-              <p>от {post.name}</p>
-            </article>
-          ))}
+          {isInitialLoading
+            ? Array.from({ length: SKELETON_COUNT }, (_, index) => (
+                <div key={index} className={styles.skeleton_card} />
+              ))
+            : posts.map((post) => <PostCard key={post.id} post={post} />)}
         </div>
+
+        {showLoadMore && (
+          <div className={styles.load_more_wrap}>
+            <button
+              type="button"
+              className={styles.load_more_button}
+              onClick={loadMore}
+              disabled={isLoading}
+            >
+              {isLoading ? "Загрузка..." : "Показать ещё"}
+            </button>
+          </div>
+        )}
+
+        {error && (
+          <div className={styles.state_block}>
+            <p>{error}</p>
+            <button
+              type="button"
+              className={styles.retry_button}
+              onClick={retry}
+              disabled={isLoading}
+            >
+              Повторить
+            </button>
+          </div>
+        )}
+
+        {isEmpty && <p className={styles.state_block}>Пока нет постов</p>}
+
+        {!hasMore && posts.length > 0 && (
+          <p className={styles.end_message}>Постов больше нет</p>
+        )}
       </div>
     </div>
   );
