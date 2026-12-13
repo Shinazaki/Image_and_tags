@@ -5,6 +5,7 @@ import NotFoundPage from "./pages/not-found/NotFoundPage";
 import "./App.css";
 import { Header } from "./components/common/header/Header";
 import { HomePage } from "./pages/home/HomePage";
+import CreatePostPage from "./pages/create-post/CreatePostPage";
 import { AuthProvider } from "./auth/AuthContext";
 
 function App() {
@@ -17,6 +18,7 @@ function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
+            <Route path="/create_post" element={<CreatePostPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </main>

@@ -1,5 +1,7 @@
 import { useState } from "react";
 import styles from "./HomePage.module.css";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../auth/AuthContext";
 
 const MOCK_POSTS = Array.from({ length: 9 }, (_, i) => ({
   id: i,
@@ -9,11 +11,11 @@ const MOCK_POSTS = Array.from({ length: 9 }, (_, i) => ({
 
 export const HomePage = () => {
   const [sortOrder, setSortOrder] = useState<"newest" | "oldest">("newest");
-
+  const navigate = useNavigate();
   const toggleSort = () => {
     setSortOrder((prev) => (prev === "newest" ? "oldest" : "newest"));
   };
-
+  const { user } = useAuth();
   return (
     <div className={styles.home_page}>
       <img
@@ -35,6 +37,15 @@ export const HomePage = () => {
             </span>
             <span className={styles.sort_icon}>⇅</span>
           </button>
+          {user ? (
+            <button
+              type="button"
+              className={styles.post_button}
+              onClick={() => navigate("/create_post")}
+            >
+              <span>Добавить пост</span>
+            </button>
+          ) : null}
         </div>
 
         <div className={styles.posts_grid}>
@@ -45,7 +56,7 @@ export const HomePage = () => {
                   <img src={post.imageUrl} alt={`Пост ${post.id}`} />
                 )}
               </div>
-              <p>{post.name}</p>
+              <p>от {post.name}</p>
             </article>
           ))}
         </div>

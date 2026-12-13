@@ -1,0 +1,162 @@
+.create_post_page {
+  padding: 24px;
+}
+
+.wrapper {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 40px 64px;
+  background-color: #f9f7f8;
+  border-radius: 28px;
+}
+
+.container h1 {
+  margin: 0 0 8px;
+  color: #3aa7a3;
+  font-size: 48px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #3aa7a3;
+  font-size: 18px;
+  font-weight: 700;
+  text-align: left;
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  padding: 16px 24px;
+  background-color: #d6d6d6;
+  border: none;
+  border-radius: 14px;
+  box-sizing: border-box;
+  color: #000000;
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: 700;
+  outline: none;
+}
+
+.field textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.hint {
+  color: #6b6375;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.upload_area {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 260px;
+  padding: 16px;
+  overflow: hidden;
+  background-color: #ffffff;
+  border: 2px dashed #3aa7a3;
+  border-radius: 14px;
+  box-sizing: border-box;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.upload_area:hover {
+  background-color: #eef9f8;
+}
+
+.upload_area input {
+  display: none;
+}
+
+.upload_area img {
+  display: block;
+  max-width: 100%;
+  max-height: 420px;
+  object-fit: contain;
+}
+
+.upload_hint {
+  color: #3aa7a3;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.upload_hint small {
+  color: #6b6375;
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.file_name {
+  margin: -8px 0 0;
+  overflow: hidden;
+  color: #6b6375;
+  font-size: 14px;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tag_list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tag {
+  padding: 4px 12px;
+  background-color: #3aa7a3;
+  border-radius: 999px;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.errorMessage {
+  margin: 0;
+  padding: 0;
+  color: #d93025;
+  font-weight: 600;
+  text-align: left;
+}
+
+.container button {
+  align-self: center;
+  padding: 18px 56px;
+  background-color: #5bc2b9;
+  border: none;
+  border-radius: 14px;
+  color: #ffffff;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 24px;
+  font-weight: 700;
+  transition: filter 0.2s ease;
+}
+
+.container button:hover:not(:disabled) {
+  filter: brightness(0.95);
+}
+
+.container button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
