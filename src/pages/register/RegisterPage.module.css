@@ -34,6 +34,18 @@
   gap: 10px;
 }
 
+.errorMessage {
+  color: #d93025;
+  font-weight: 600;
+  padding: 0;
+}
+
+.successMessage {
+  color: #25d934;
+  font-weight: 600;
+  padding: 0;
+}
+
 .container h1 {
   margin: 0 0 25px 0;
   font-size: 56px;
@@ -57,7 +69,6 @@
 }
 
 .container button {
-  margin-top: 16px;
   padding: 18px 56px;
   background-color: #5bc2b9;
   border: none;

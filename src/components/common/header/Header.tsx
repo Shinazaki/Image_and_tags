@@ -1,9 +1,15 @@
-import React from "react";
 import styles from "./Header.module.css";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../../auth/AuthContext";
 
 export const Header = () => {
   const navigate = useNavigate();
+  const { user, signOut } = useAuth();
+
+  const handleLogout = async () => {
+    await signOut();
+    navigate("/");
+  };
 
   return (
     <header className={styles.header}>
@@ -19,17 +25,33 @@ export const Header = () => {
           <input type="text" placeholder="Введите запрос"></input>
         </div>
       </div>
-      <div className={styles.auth_section}>
-        <button className={styles.btn_login} onClick={() => navigate("/login")}>
-          Авторизоваться
-        </button>
-        <button
-          className={styles.btn_register}
-          onClick={() => navigate("/register")}
-        >
-          Регистрация
-        </button>
-      </div>
+      {user ? (
+        <div className={styles.auth_section}>
+          <span className={styles.user_name} title={user.username}>
+            {user.username}
+          </span>
+          <button type="button" onClick={handleLogout}>
+            Выйти
+          </button>
+        </div>
+      ) : (
+        <div className={styles.auth_section}>
+          <button
+            type="button"
+            className={styles.btn_login}
+            onClick={() => navigate("/login")}
+          >
+            Авторизоваться
+          </button>
+          <button
+            type="button"
+            className={styles.btn_register}
+            onClick={() => navigate("/register")}
+          >
+            Регистрация
+          </button>
+        </div>
+      )}
     </header>
   );
 };

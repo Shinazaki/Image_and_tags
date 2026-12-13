@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import styles from "./HomePage.module.css";
 
 const MOCK_POSTS = Array.from({ length: 9 }, (_, i) => ({

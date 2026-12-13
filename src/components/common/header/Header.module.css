@@ -133,3 +133,16 @@
 .auth_section button:hover {
   background-color: #5ec2b7;
 }
+
+.user_name {
+  max-width: 200px;
+  padding: 0 1rem;
+  overflow: hidden;
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-right: 1px solid #f4f4f48c;
+}
