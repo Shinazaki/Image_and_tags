@@ -1,5 +1,5 @@
-import React from 'react'
-import styles from './NotFoundPage.module.css'
+import React from "react";
+import styles from "./NotFoundPage.module.css";
 
 const NotFoundPage = () => {
   return (
@@ -8,7 +8,7 @@ const NotFoundPage = () => {
       <h1 className={styles.title}>404</h1>
       <h1 className={styles.subtitle}>Грач ничего не нашел</h1>
     </div>
-  )
-}
+  );
+};
 
-export default NotFoundPage
+export default NotFoundPage;
