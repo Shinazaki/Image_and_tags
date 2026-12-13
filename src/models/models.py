@@ -1,7 +1,7 @@
 from datetime import datetime
 
-from sqlalchemy import BigInteger, Boolean, DateTime, ForeignKey, String, func
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy import BigInteger, Boolean, DateTime, ForeignKey, String, UniqueConstraint, func
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from database.session import Base
 
@@ -18,28 +18,37 @@ class User(Base):
     password_hash: Mapped[str] = mapped_column(String(length=128))
     is_verified: Mapped[bool] = mapped_column(default=False)
 
+    posts: Mapped[list["Post"]] = relationship(back_populates="author", cascade="all, delete-orphan")
+
 
 class Post(Base):
     __tablename__ = "post"
 
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("user.id", ondelete="CASCADE"), index=True)
-    name: Mapped[str] = mapped_column(String(length=32))
-    description: Mapped[str] = mapped_column(String(length=128))
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    name: Mapped[str] = mapped_column(String(length=128))
+    description: Mapped[str | None] = mapped_column(String(length=512), nullable=True)
+    image_key: Mapped[str] = mapped_column(String(length=255))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), index=True)
+
+    author: Mapped["User"] = relationship(back_populates="posts")
+    tags: Mapped[list["Tag"]] = relationship(secondary="post_and_tags", back_populates="posts")
 
 
 class Tag(Base):
     __tablename__ = "tag"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    name: Mapped[str] = mapped_column(unique=True, index=True)
-    usage_count: Mapped[int] = mapped_column(BigInteger)
-    is_banned: Mapped[bool] = mapped_column(Boolean, default=False)
+    name: Mapped[str] = mapped_column(String(length=64), unique=True, index=True)
+    usage_count: Mapped[int] = mapped_column(BigInteger, default=0, server_default="0")
+    is_banned: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+
+    posts: Mapped[list["Post"]] = relationship(secondary="post_and_tags", back_populates="tags")
 
 
 class PostAndTags(Base):
     __tablename__ = "post_and_tags"
+    __table_args__ = (UniqueConstraint("post_id", "tag_id", name="uq_post_tag"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
     tag_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("tag.id", ondelete="CASCADE"), index=True)
