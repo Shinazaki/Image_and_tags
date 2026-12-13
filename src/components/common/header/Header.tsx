@@ -9,14 +9,15 @@ export const Header = () => {
     <header className={styles.header}>
       <div className={styles.header_info}>
         <img src="/icons/logo.svg" alt="logo" />
-        <h1>Подслушано РАФ</h1>
+        <h1>
+          <a href="/">Подслушано РАФ</a>
+        </h1>
       </div>
       <div className={styles.main_section}>
         <div className={styles.search_section}>
           <img src="/icons/search_icon.svg" alt="search icon"></img>
           <input type="text" placeholder="Введите запрос"></input>
         </div>
-        <button onClick={() => navigate("/")}>Главная</button>
       </div>
       <div className={styles.auth_section}>
         <button className={styles.btn_login} onClick={() => navigate("/login")}>

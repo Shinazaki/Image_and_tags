@@ -27,8 +27,12 @@
   font-size: 32px;
   margin: 0;
   padding-top: 4px;
-  color: #3AA7A3;
+  color: #3aa7a3;
   white-space: nowrap;
+}
+.header_info a {
+  text-decoration: none;
+  color: inherit;
 }
 
 .main_section {
@@ -38,7 +42,7 @@
   max-width: 560px;
   height: 70%;
   background-color: #ffffff;
-  border: 2px solid #3AA7A3;
+  border: 2px solid #3aa7a3;
   border-radius: 999px;
   overflow: hidden;
   margin-right: 1.5rem;
@@ -60,7 +64,7 @@
   outline: none;
   background: transparent;
   font-size: 18px;
-  color: #3AA7A3;
+  color: #3aa7a3;
 }
 
 .search_section img {
@@ -73,18 +77,20 @@
   height: 100%;
   padding: 0 28px;
   border: none;
-  border-left: 2px solid #3AA7A3;
+  border-left: 2px solid #3aa7a3;
   background-color: #ffffff;
-  color: #3AA7A3;
+  color: #3aa7a3;
   font-size: 20px;
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color 0.4s ease, color 0.4s ease;
+  transition:
+    background-color 0.4s ease,
+    color 0.4s ease;
 }
 
 .main_section button:hover {
-  background-color: #3AA7A3;
+  background-color: #3aa7a3;
   color: white;
 }
 
@@ -94,7 +100,7 @@
   flex-shrink: 0;
   margin-left: auto;
   height: 70%;
-  background-color: #3AA7A3;
+  background-color: #3aa7a3;
   border-radius: 999px;
   overflow: hidden;
 }
@@ -102,18 +108,18 @@
 .auth_section {
   display: inline-flex;
   align-items: center;
-  border-radius: 999px;   
-  max-height: 80px;   
-  overflow: hidden;     
-  margin-right: 1rem;  
-  background-color: #3AA7A3;   
+  border-radius: 999px;
+  max-height: 80px;
+  overflow: hidden;
+  margin-right: 1rem;
+  background-color: #3aa7a3;
 }
 
 .auth_section button {
   border: none;
   color: #ffffff;
   height: 100%;
-  background-color: #3AA7A3;
+  background-color: #3aa7a3;
   font-family: inherit;
   font-size: 20px;
   font-weight: 700;
@@ -123,7 +129,5 @@
 }
 
 .auth_section button:hover {
-  background-color: #5EC2B7;
+  background-color: #5ec2b7;
 }
-
-

@@ -11,25 +11,20 @@
 
 .wrapper {
   display: flex;
-  position: relative;
-  overflow: hidden;
-  margin-top: 3rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  padding: 24px 0 24px 32px;
 }
 
 .wrapper img {
-  position: absolute;
-  top: 0;
-  right: 0;
-  height: 100%;
-  width: auto;
-  object-fit: cover;
-  pointer-events: none;
+  height: auto;
+  max-height: 760px;
+  width: 33%;
 }
 
 .container {
-  width: 50%;
-  height: 50%;
-  margin: 25px;
+  flex: 1;
   background-color: #f9f7f8;
   border-radius: 28px;
   padding: 40px 64px;
