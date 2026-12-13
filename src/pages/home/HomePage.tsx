@@ -1,119 +1,55 @@
-import heroImg from '../../assets/hero.png'
-import reactLogo from '../../assets/react.svg'
-import viteLogo from '../../assets/vite.svg'
-import styles from './HomePage.module.css'
+import React, { useState } from "react";
+import styles from "./HomePage.module.css";
 
-export default function HomePage() {
+const MOCK_POSTS = Array.from({ length: 9 }, (_, i) => ({
+  id: i,
+  imageUrl: "",
+  name: "test",
+}));
+
+export const HomePage = () => {
+  const [sortOrder, setSortOrder] = useState<"newest" | "oldest">("newest");
+
+  const toggleSort = () => {
+    setSortOrder((prev) => (prev === "newest" ? "oldest" : "newest"));
+  };
+
   return (
-    <>
-      <section className={styles.center}>
-        <div className={styles.hero}>
-          <img src={heroImg} className={styles.base} width="170" height="179" alt="" />
-          <img src={reactLogo} className={styles.framework} alt="React logo" />
-          <img src={viteLogo} className={styles.vite} alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/pages/home/HomePage.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className={styles.counter}
-          onClick={() => {
-            // счётчик убран из состояния, кнопка оставлена как пример
-          }}
-        >
-          Count is 0
-        </button>
-      </section>
+    <div className={styles.home_page}>
+      <img
+        src="/images/rook_left.png"
+        alt="Грач"
+        className={styles.mascot_left}
+      />
 
-      <div className={styles.ticks}></div>
-
-      <section className={styles.nextSteps}>
-        <div className={styles.docs}>
-          <svg className={styles.icon} role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className={styles.logo} src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className={styles.buttonIcon} src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+      <div className={styles.content_wrapper}>
+        <div className={styles.controls_bar}>
+          <button
+            type="button"
+            className={styles.sort_button}
+            onClick={toggleSort}
+          >
+            <span>
+              Сортировка:{" "}
+              {sortOrder === "newest" ? "Сначала новые" : "Сначала старые"}
+            </span>
+            <span className={styles.sort_icon}>⇅</span>
+          </button>
         </div>
-        <div className={styles.social}>
-          <svg className={styles.icon} role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className={styles.buttonIcon}
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className={styles.buttonIcon}
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className={styles.buttonIcon}
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className={styles.buttonIcon}
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
 
-      <div className={styles.ticks}></div>
-      <section className={styles.spacer}></section>
-    </>
-  )
-}
+        <div className={styles.posts_grid}>
+          {MOCK_POSTS.map((post) => (
+            <article key={post.id} className={styles.post_card}>
+              <div className={styles.image_placeholder}>
+                {post.imageUrl && (
+                  <img src={post.imageUrl} alt={`Пост ${post.id}`} />
+                )}
+              </div>
+              <p>{post.name}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};

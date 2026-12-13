@@ -5,12 +5,12 @@ import {
   Link,
   useNavigate,
 } from "react-router-dom";
-import HomePage from "./pages/home/HomePage";
 import LoginPage from "./pages/login/LoginPage";
 import RegisterPage from "./pages/register/RegisterPage";
 import NotFoundPage from "./pages/not-found/NotFoundPage";
 import "./App.css";
 import { Header } from "./components/common/header/Header";
+import { HomePage } from "./pages/home/HomePage";
 
 function Navbar() {
   const navigate = useNavigate();
