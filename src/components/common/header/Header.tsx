@@ -19,8 +19,15 @@ export const Header = () => {
         <button onClick={() => navigate("/")}>Главная</button>
       </div>
       <div className={styles.auth_section}>
-        <button className={styles.btn_login}>Авторизоваться</button>
-        <button className={styles.btn_register}>Регистрация</button>
+        <button className={styles.btn_login} onClick={() => navigate("/login")}>
+          Авторизоваться
+        </button>
+        <button
+          className={styles.btn_register}
+          onClick={() => navigate("/register")}
+        >
+          Регистрация
+        </button>
       </div>
     </header>
   );

@@ -11,14 +11,18 @@
 
 .wrapper {
   display: flex;
+  position: relative;
+  overflow: hidden;
 }
 
 .wrapper img {
-  width: 100%;
-  max-width: 500px;
   position: absolute;
+  top: 0;
   right: 0;
-  height: auto;
+  height: 100%;
+  width: auto;
+  object-fit: cover;
+  pointer-events: none;
 }
 
 .container {

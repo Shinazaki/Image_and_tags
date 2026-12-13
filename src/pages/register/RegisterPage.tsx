@@ -13,7 +13,7 @@ const RegisterPage = () => {
           <input type="password" placeholder="Введите пароль" />
           <button type="submit">Зарегистрироваться</button>
         </form>
-        <img src="/images/rook_right.png" alt="Страница не найдена" />
+        <img src="/images/rook_right.png" alt="Грач сбоку" />
       </div>
     </div>
   );
