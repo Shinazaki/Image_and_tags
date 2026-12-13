@@ -1,14 +1,14 @@
-import { Link } from 'react-router-dom'
+import React from 'react'
 import styles from './NotFoundPage.module.css'
 
-export default function NotFoundPage() {
+const NotFoundPage = () => {
   return (
-    <section className={styles.notFound}>
+    <div className={styles.page}>
+      <img src="/images/rook_question.png" alt="Страница не найдена" />
       <h1 className={styles.title}>404</h1>
-      <p className={styles.description}>Страница не найдена</p>
-      <Link to="/" className={styles.backLink}>
-        Вернуться на главную
-      </Link>
-    </section>
+      <h1 className={styles.subtitle}>Грач ничего не нашел</h1>
+    </div>
   )
 }
+
+export default NotFoundPage

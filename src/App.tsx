@@ -1,10 +1,17 @@
-import { BrowserRouter, Routes, Route, Link, useNavigate } from 'react-router-dom'
-import HomePage from './pages/home/HomePage'
-import NotFoundPage from './pages/not-found/NotFoundPage'
-import './App.css'
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Link,
+  useNavigate,
+} from "react-router-dom";
+import HomePage from "./pages/home/HomePage";
+import NotFoundPage from "./pages/not-found/NotFoundPage";
+import "./App.css";
+import { Header } from "./components/common/header/Header";
 
 function Navbar() {
-  const navigate = useNavigate()
+  const navigate = useNavigate();
 
   return (
     <nav className="navbar">
@@ -15,17 +22,18 @@ function Navbar() {
         <Link to="/" className="navLink active">
           Главная
         </Link>
-        <button className="navLink" onClick={() => navigate('/nonexistent')}>
+        <button className="navLink" onClick={() => navigate("/404")}>
           Страница 404
         </button>
       </div>
     </nav>
-  )
+  );
 }
 
 function App() {
   return (
     <BrowserRouter>
+      <Header />
       <main>
         <Routes>
           <Route path="/" element={<HomePage />} />
@@ -33,7 +41,7 @@ function App() {
         </Routes>
       </main>
     </BrowserRouter>
-  )
+  );
 }
 
-export default App
+export default App;

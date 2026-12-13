@@ -1,4 +1,4 @@
-.notFound {
+.page {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -6,27 +6,25 @@
   text-align: center;
   min-height: 100vh;
   padding: 32px;
-  box-sizing: border-box;
+}
+
+.page img {
+  width: 100%;          
+  max-width: 486px;    
+  min-width: 300px;     
+  height: auto;        
+  aspect-ratio: 1 / 1;  
+  object-fit: cover; 
+  display: block; 
 }
 
 .title {
-  font-size: 120px;
-  margin: 0;
-  color: var(--accent);
-  line-height: 1;
+  font-weight: bold;
+  font-size: 192px;
+  line-height: 0.4;  
 }
 
-.description {
-  font-size: 24px;
-  margin: 16px 0 32px;
-}
-
-.backLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  text-decoration: none;
-  border-radius: 8px;
-  font-weight: 600;
-  transition: all 0.2s;
+.subtitle {
+  font-weight: bold;
+  font-size: 96px;
 }

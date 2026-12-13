@@ -7,6 +7,12 @@
   background: var(--accent-bg);
 }
 
+main {
+  width: 80%;
+  margin: 0 auto; 
+  flex: 1;      
+}
+
 .logo {
   font-size: 20px;
   font-weight: 700;
