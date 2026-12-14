@@ -22,10 +22,6 @@ export const PostCard = ({ post }: PostCardProps) => {
           />
         )}
       </div>
-      <div className={styles.post_subtitles}>
-        <p className={styles.post_name}>{post.name}</p>
-        <p className={styles.post_author}>{post.author.username}</p>
-      </div>
     </article>
   );
 };

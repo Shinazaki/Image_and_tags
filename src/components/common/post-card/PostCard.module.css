@@ -6,21 +6,6 @@
   margin-bottom: 1rem;
 }
 
-.post_subtitles {
-  width: 100%;
-  display: inline-flex;
-  justify-content: space-between;
-}
-
-.post_name {
-  margin-left: 0.5rem;
-}
-
-.post_author {
-  color: #afafaf;
-  margin-right: 0.5rem;
-}
-
 .image_placeholder {
   background-color: #d9d9d9;
   width: 100%;
