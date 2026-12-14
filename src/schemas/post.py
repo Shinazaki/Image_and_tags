@@ -2,7 +2,7 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict
 
-from schemas.tag import TagReadSchema
+from schemas.tag import TagShortSchema
 
 
 class PostAuthorSchema(BaseModel):
@@ -19,12 +19,17 @@ class PostReadSchema(BaseModel):
     image_url: str
     created_at: datetime
     author: PostAuthorSchema
-    tags: list[TagReadSchema]
+    tags: list[TagShortSchema]
+
+
+class PostFeedItemSchema(BaseModel):
+    id: int
+    name: str
+    image_url: str
+    author: PostAuthorSchema
+    tags: list[TagShortSchema]
 
 
 class PaginatedPostsSchema(BaseModel):
-    items: list[PostReadSchema]
+    items: list[PostFeedItemSchema]
     total: int
-    page: int
-    limit: int
-    pages: int

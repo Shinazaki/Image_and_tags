@@ -1,6 +1,13 @@
 from pydantic import BaseModel, ConfigDict, Field
 
 
+class TagShortSchema(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+
+
 class TagReadSchema(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -24,8 +31,3 @@ class TagBanSchema(BaseModel):
 
 class TagRenameSchema(BaseModel):
     name: str = Field(min_length=1, max_length=64)
-
-
-class TagMergeSchema(BaseModel):
-    source_tag_id: int
-    target_tag_id: int
