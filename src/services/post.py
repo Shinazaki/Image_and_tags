@@ -1,4 +1,3 @@
-import math
 from typing import Annotated
 
 from fastapi import Depends, HTTPException, UploadFile
@@ -7,8 +6,8 @@ from database.minio import StorageDep
 from models.models import Post, User
 from repositories.post import PostRepoDep
 from repositories.tag import TagRepoDep
-from schemas.post import PaginatedPostsSchema, PostAuthorSchema, PostReadSchema
-from schemas.tag import TagReadSchema
+from schemas.post import PaginatedPostsSchema, PostAuthorSchema, PostFeedItemSchema, PostReadSchema
+from schemas.tag import TagShortSchema
 
 ALLOWED_IMAGE_TYPES: dict[str, str] = {
     "image/jpeg": ".jpg",
@@ -46,7 +45,16 @@ class PostService:
             image_url=self.storage.get_image_url(post.image_key),
             created_at=post.created_at,
             author=PostAuthorSchema.model_validate(post.author),
-            tags=[TagReadSchema.model_validate(tag) for tag in post.tags if not tag.is_banned],
+            tags=[TagShortSchema.model_validate(tag) for tag in post.tags if not tag.is_banned],
+        )
+
+    def _to_feed_item_schema(self, post: Post) -> PostFeedItemSchema:
+        return PostFeedItemSchema(
+            id=post.id,
+            name=post.name,
+            image_url=self.storage.get_image_url(post.image_key),
+            author=PostAuthorSchema.model_validate(post.author),
+            tags=[TagShortSchema.model_validate(tag) for tag in post.tags if not tag.is_banned],
         )
 
     async def create_post(
@@ -132,13 +140,9 @@ class PostService:
             limit=limit,
             tags=normalized_tags or None,
         )
-        pages = math.ceil(total / limit) if total else 0
         return PaginatedPostsSchema(
-            items=[self._to_read_schema(post) for post in posts],
+            items=[self._to_feed_item_schema(post) for post in posts],
             total=total,
-            page=page,
-            limit=limit,
-            pages=pages,
         )
 
     async def get_post(self, post_id: int) -> PostReadSchema:
