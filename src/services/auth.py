@@ -2,9 +2,10 @@ from typing import Annotated
 
 from fastapi import BackgroundTasks, Depends, HTTPException
 
+from models.models import User
 from repositories.token import TokenRepoDep
 from repositories.user import UserRepoDep
-from schemas.user import UserAddScheme, UserLoginScheme
+from schemas.user import ChangePasswordScheme, UserAddScheme, UserLoginScheme
 from utils.email_verification import create_token, decode_token
 from utils.jwt import (
     REFRESH_EXPIRE_SECONDS,
@@ -47,8 +48,8 @@ class AuthService:
         if not user.is_verified:
             raise HTTPException(status_code=403, detail="Email is not verified")
 
-        access_token = create_access_token(user.id)
-        refresh_token, jti = create_refresh_token(user.id)
+        access_token = create_access_token(user.id, user.role)
+        refresh_token, jti = create_refresh_token(user.id, user.role)
         await self.token_repo.save_refresh_token(jti, user.id, REFRESH_EXPIRE_SECONDS)
         return access_token, refresh_token
 
@@ -72,8 +73,8 @@ class AuthService:
             raise HTTPException(status_code=401, detail="User not found or not verified")
 
         await self.token_repo.delete_refresh_token(jti)
-        new_access_token = create_access_token(user.id)
-        new_refresh_token, new_jti = create_refresh_token(user.id)
+        new_access_token = create_access_token(user.id, user.role)
+        new_refresh_token, new_jti = create_refresh_token(user.id, user.role)
         await self.token_repo.save_refresh_token(new_jti, user.id, REFRESH_EXPIRE_SECONDS)
         return new_access_token, new_refresh_token
 
@@ -87,6 +88,18 @@ class AuthService:
                 await self.token_repo.delete_refresh_token(jti)
         except HTTPException:
             pass
+
+    async def change_password(self, current_user: User, data: ChangePasswordScheme) -> dict:
+        if not verify_password(data.old_password, current_user.password_hash):
+            raise HTTPException(status_code=400, detail="Wrong old password")
+        if data.old_password == data.new_password:
+            raise HTTPException(
+                status_code=400,
+                detail="New password must be different from the old password",
+            )
+
+        await self.repo.update_password(current_user, hashing_password(data.new_password))
+        return {"message": "Password successfully changed"}
 
 
 AuthServiceDep = Annotated[AuthService, Depends()]

@@ -3,7 +3,8 @@ from typing import Annotated
 
 from fastapi import APIRouter, BackgroundTasks, Cookie, Response
 
-from schemas.user import UserAddScheme, UserLoginScheme
+from dependencies.auth import CurrentUserDep
+from schemas.user import ChangePasswordScheme, UserAddScheme, UserLoginScheme
 from services.auth import AuthServiceDep
 from utils.jwt import ACCESS_EXPIRE_SECONDS, REFRESH_EXPIRE_SECONDS
 
@@ -70,3 +71,12 @@ async def logout(response: Response,service: AuthServiceDep,refresh_token: Annot
     await service.logout(refresh_token)
     _clear_auth_cookies(response)
     return {"message": "Successfully logged out"}
+
+
+@router.patch("/change-password", summary="Change password")
+async def change_password(
+    data: ChangePasswordScheme,
+    current_user: CurrentUserDep,
+    service: AuthServiceDep,
+):
+    return await service.change_password(current_user, data)
