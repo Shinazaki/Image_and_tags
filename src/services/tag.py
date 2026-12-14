@@ -60,24 +60,6 @@ class TagService:
         updated = await self.tag_repo.rename(tag, new_name)
         return TagReadSchema.model_validate(updated)
 
-    async def merge_tags(self, source_tag_id: int, target_tag_id: int) -> TagReadSchema:
-        if source_tag_id == target_tag_id:
-            raise HTTPException(status_code=400, detail="Source and target tags must be different")
-
-        source_tag = await self.tag_repo.get_by_id(source_tag_id)
-        if not source_tag:
-            raise HTTPException(status_code=404, detail="Source tag not found")
-
-        target_tag = await self.tag_repo.get_by_id(target_tag_id)
-        if not target_tag:
-            raise HTTPException(status_code=404, detail="Target tag not found")
-
-        if target_tag.is_banned:
-            raise HTTPException(status_code=400, detail="Cannot merge into a banned tag")
-
-        merged = await self.tag_repo.merge_tags(source_tag, target_tag)
-        return TagReadSchema.model_validate(merged)
-
     async def delete_tag(self, tag_id: int) -> dict:
         tag = await self.tag_repo.get_by_id(tag_id)
         if not tag:

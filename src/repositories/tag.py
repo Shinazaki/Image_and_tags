@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import Depends
 from sqlalchemy import func, select
 
-from models.models import PostAndTags, Tag
+from models.models import Tag
 from repositories.base import BaseRepository
 
 
@@ -70,32 +70,6 @@ class TagRepository(BaseRepository):
     async def delete(self, tag: Tag) -> None:
         await self.session.delete(tag)
         await self.session.commit()
-
-    async def merge_tags(self, source_tag: Tag, target_tag: Tag) -> Tag:
-        source_post_ids = set(
-            await self.session.scalars(
-                select(PostAndTags.post_id).where(PostAndTags.tag_id == source_tag.id)
-            )
-        )
-        target_post_ids = set(
-            await self.session.scalars(
-                select(PostAndTags.post_id).where(PostAndTags.tag_id == target_tag.id)
-            )
-        )
-
-        for post_id in source_post_ids - target_post_ids:
-            self.session.add(PostAndTags(post_id=post_id, tag_id=target_tag.id))
-
-        await self.session.delete(source_tag)
-        await self.session.flush()
-
-        actual_count = await self.session.scalar(
-            select(func.count(PostAndTags.id)).where(PostAndTags.tag_id == target_tag.id)
-        )
-        target_tag.usage_count = actual_count or 0
-        await self.session.commit()
-        await self.session.refresh(target_tag)
-        return target_tag
 
 
 TagRepoDep = Annotated[TagRepository, Depends()]
