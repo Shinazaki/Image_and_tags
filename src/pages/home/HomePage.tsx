@@ -3,12 +3,52 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../auth/AuthContext";
 import { PostCard } from "../../components/common/post-card/PostCard";
 import { usePostsFeed } from "../../hooks/usePostsFeed";
+import { useEffect, useRef } from "react";
+
 const SKELETON_COUNT = 9;
 
 export const HomePage = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { posts, isLoading, error, hasMore, loadMore, retry } = usePostsFeed();
+  const mascotRef = useRef<HTMLImageElement>(null);
+
+  useEffect(() => {
+    const mascot = mascotRef.current;
+    const footer = document.querySelector("footer");
+
+    if (!mascot || !footer) {
+      return;
+    }
+
+    let frame = 0;
+
+    const update = () => {
+      const rect = footer.getBoundingClientRect();
+      const shift = Math.max(0, window.innerHeight - rect.top);
+
+      mascot.style.transform = `translate3d(0, -${shift}px, 0)`;
+    };
+
+    const scheduleUpdate = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(update);
+    };
+
+    scheduleUpdate();
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate);
+
+    const observer = new ResizeObserver(scheduleUpdate);
+    observer.observe(document.body);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", scheduleUpdate);
+      observer.disconnect();
+    };
+  }, []);
 
   const isInitialLoading = isLoading && posts.length === 0;
   const isEmpty = !isLoading && !error && posts.length === 0;
@@ -17,6 +57,7 @@ export const HomePage = () => {
   return (
     <div className={styles.home_page}>
       <img
+        ref={mascotRef}
         src="/images/rook_left.png"
         alt="Грач"
         className={styles.mascot_left}

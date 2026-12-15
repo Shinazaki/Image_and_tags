@@ -1,6 +1,5 @@
 .post_page {
-  min-height: 100%;
-  box-sizing: border-box;
+  min-height: calc(100vh - 80px);
   padding: 28px 0 80px;
   background:
     radial-gradient(circle at 8% 0%, rgba(58, 167, 163, 0.16), transparent 38%),

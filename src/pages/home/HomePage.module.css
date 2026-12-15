@@ -1,7 +1,6 @@
 .home_page {
   width: 100%;
-  min-height: 100%;
-  box-sizing: border-box;
+  min-height: calc(100vh - 120px);
   padding: 24px 0 60px 0;
 }
 
@@ -131,10 +130,11 @@
 .mascot_left {
   position: fixed;
   left: 0;
-  bottom: 80px;
+  bottom: 0;
   width: 13%;
   height: auto;
   z-index: 10;
   pointer-events: none;
   user-select: none;
+  will-change: transform;
 }
