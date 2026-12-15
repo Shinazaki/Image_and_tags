@@ -136,7 +136,5 @@
   z-index: 10;
   pointer-events: none;
   user-select: none;
-}
-
-@media (max-width: 768px) {
+  will-change: transform;
 }

@@ -8,6 +8,7 @@ import { HomePage } from "./pages/home/HomePage";
 import CreatePostPage from "./pages/create-post/CreatePostPage";
 import { PostDetailPage } from "./pages/post-detail/PostDetailPage";
 import { AuthProvider } from "./auth/AuthContext";
+import { Footer } from "./components/common/footer/Footer";
 
 function App() {
   return (
@@ -24,6 +25,7 @@ function App() {
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </main>
+        <Footer />
       </AuthProvider>
     </BrowserRouter>
   );
