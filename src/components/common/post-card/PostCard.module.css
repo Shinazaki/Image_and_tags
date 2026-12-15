@@ -1,9 +1,16 @@
+.card_link {
+  display: block;
+  min-width: 0;
+  margin-bottom: 1rem;
+  color: inherit;
+  text-decoration: none;
+}
+
 .post_card {
   position: relative;
   min-width: 0;
   aspect-ratio: 1 / 1.08;
   border-radius: 12px;
-  margin-bottom: 1rem;
 }
 
 .image_placeholder {
@@ -19,4 +26,9 @@
   height: 100%;
   object-fit: cover;
   display: block;
+  transition: transform 0.3s ease;
+}
+
+.card_link:hover .image_placeholder img {
+  transform: scale(1.04);
 }

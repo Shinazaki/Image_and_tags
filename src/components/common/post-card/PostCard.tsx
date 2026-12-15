@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import type { Post } from "../../../api/posts";
 import styles from "./PostCard.module.css";
 
@@ -11,17 +12,19 @@ export const PostCard = ({ post }: PostCardProps) => {
   const showImage = Boolean(post.image_url) && !imageFailed;
 
   return (
-    <article className={styles.post_card}>
-      <div className={styles.image_placeholder}>
-        {showImage && (
-          <img
-            src={post.image_url}
-            alt={post.name}
-            loading="lazy"
-            onError={() => setImageFailed(true)}
-          />
-        )}
-      </div>
-    </article>
+    <Link to={`/post/${post.id}`} className={styles.card_link}>
+      <article className={styles.post_card}>
+        <div className={styles.image_placeholder}>
+          {showImage && (
+            <img
+              src={post.image_url}
+              alt={post.name}
+              loading="lazy"
+              onError={() => setImageFailed(true)}
+            />
+          )}
+        </div>
+      </article>
+    </Link>
   );
 };

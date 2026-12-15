@@ -145,4 +145,10 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   border-right: 1px solid #f4f4f48c;
+  text-decoration: none;
+  transition: background-color 0.4s ease;
+}
+
+.user_name:hover {
+  background-color: #5ec2b7;
 }

@@ -1,4 +1,4 @@
-import axios from "axios";
+import { isAxiosError } from "axios";
 import { apiClient } from "./client";
 import { getRequestErrorMessage } from "./errors";
 
@@ -8,6 +8,14 @@ export interface RegisterPayload {
   name: string;
   surname: string;
   password: string;
+}
+
+export interface User {
+  id: number;
+  username: string;
+  firstName: string;
+  lastName: string;
+  role: string;
 }
 
 export interface LoginPayload {
@@ -37,7 +45,7 @@ export const logoutUser = async (): Promise<AuthResponse> => {
 };
 
 export const getAuthErrorMessage = (error: unknown): string => {
-  if (axios.isAxiosError(error) && error.response?.status === 401) {
+  if (isAxiosError(error) && error.response?.status === 401) {
     return "Неверное имя или пароль";
   }
 

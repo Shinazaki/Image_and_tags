@@ -69,3 +69,8 @@ export const getPosts = async ({
   });
   return response.data;
 };
+
+export const getPostById = async (id: number): Promise<Post> => {
+  const response = await apiClient.get<Post>(`/posts/${id}`);
+  return response.data;
+};

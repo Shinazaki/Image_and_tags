@@ -1,5 +1,5 @@
 import styles from "./Header.module.css";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../../auth/AuthContext";
 
 export const Header = () => {
@@ -27,9 +27,13 @@ export const Header = () => {
       </div>
       {user ? (
         <div className={styles.auth_section}>
-          <span className={styles.user_name} title={user.username}>
+          <Link
+            to="/account"
+            className={styles.user_name}
+            title={`Личный кабинет: ${user.username}`}
+          >
             {user.username}
-          </span>
+          </Link>
           <button type="button" onClick={handleLogout}>
             Выйти
           </button>
