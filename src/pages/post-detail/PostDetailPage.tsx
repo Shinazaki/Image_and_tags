@@ -1,5 +1,4 @@
 import { Link, useParams } from "react-router-dom";
-import { PostCard } from "../../components/common/post-card/PostCard";
 import { usePost } from "../../hooks/usePost";
 import styles from "./PostDetailPage.module.css";
 

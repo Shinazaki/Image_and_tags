@@ -61,11 +61,9 @@ export const createPost = async (data: CreatePostPayload): Promise<Post> => {
 export const getPosts = async ({
   page = 1,
   limit = 9,
-  signal,
-}: GetPostsParams = {}): Promise<PaginatedPosts> => {
+}: GetPostsParams): Promise<PaginatedPosts> => {
   const response = await apiClient.get<PaginatedPosts>("/posts", {
     params: { page, limit },
-    signal,
   });
   return response.data;
 };
