@@ -77,16 +77,6 @@
   }
 }
 
-@media (max-width: 560px) {
-  .posts_grid {
-    gap: 16px;
-  }
-
-  .posts_grid > * {
-    flex: 0 1 100%;
-  }
-}
-
 .skeleton_card {
   aspect-ratio: 1 / 1.08;
   margin-bottom: 1rem;
@@ -146,4 +136,7 @@
   z-index: 10;
   pointer-events: none;
   user-select: none;
+}
+
+@media (max-width: 768px) {
 }
