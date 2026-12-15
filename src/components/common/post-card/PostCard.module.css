@@ -7,7 +7,6 @@
 }
 
 .post_card {
-  position: relative;
   min-width: 0;
   aspect-ratio: 1 / 1.08;
   border-radius: 12px;
