@@ -1,7 +1,4 @@
-import axios, {
-  type AxiosError,
-  type InternalAxiosRequestConfig,
-} from "axios";
+import axios, { type AxiosError, type InternalAxiosRequestConfig } from "axios";
 import { clearStoredUser } from "../auth/session";
 
 const baseURL = import.meta.env.VITE_API_URL?.trim() || "";
@@ -11,26 +8,27 @@ export const apiClient = axios.create({
   withCredentials: true,
 });
 
-const SKIP_REFRESH = new Set([
+type RetriableConfig = InternalAxiosRequestConfig & { _retry?: boolean };
+
+const SKIP_REFRESH = [
   "/auth/login",
   "/auth/register",
   "/auth/refresh",
   "/auth/logout",
-]);
+];
 
-type RetriableConfig = InternalAxiosRequestConfig & { _retry?: boolean };
+const isSkipRefresh = (url = "") =>
+  SKIP_REFRESH.some((path) => url === path || url.startsWith(`${path}?`));
 
 let refreshPromise: Promise<void> | null = null;
 
-const refreshSession = (): Promise<void> => {
-  if (!refreshPromise) {
-    refreshPromise = axios
-      .post(`${baseURL}/auth/refresh`, undefined, { withCredentials: true })
-      .then(() => undefined)
-      .finally(() => {
-        refreshPromise = null;
-      });
-  }
+const refreshSession = () => {
+  refreshPromise ??= apiClient
+    .post("/auth/refresh")
+    .then(() => undefined)
+    .finally(() => {
+      refreshPromise = null;
+    });
 
   return refreshPromise;
 };
@@ -44,7 +42,7 @@ apiClient.interceptors.response.use(
       error.response?.status !== 401 ||
       !config ||
       config._retry ||
-      SKIP_REFRESH.has(config.url ?? "")
+      isSkipRefresh(config.url)
     ) {
       return Promise.reject(error);
     }
@@ -54,11 +52,13 @@ apiClient.interceptors.response.use(
     try {
       await refreshSession();
     } catch (refreshError) {
-      if (axios.isAxiosError(refreshError) && refreshError.response?.status === 401) {
+      if (
+        axios.isAxiosError(refreshError) &&
+        refreshError.response?.status === 401
+      ) {
         clearStoredUser();
         window.location.assign("/login");
       }
-
       return Promise.reject(error);
     }
 

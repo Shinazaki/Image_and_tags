@@ -10,29 +10,19 @@ export const clearStoredUser = (): void => {
 
 export const readStoredUser = (): AuthUser | null => {
   try {
-    const rawUser = localStorage.getItem(STORAGE_KEY);
-    if (!rawUser) {
-      return null;
-    }
+    const user = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null");
 
-    const parsedUser: unknown = JSON.parse(rawUser);
-    if (
-      typeof parsedUser === "object" &&
-      parsedUser !== null &&
-      "username" in parsedUser &&
-      typeof parsedUser.username === "string"
-    ) {
-      return { username: parsedUser.username };
-    }
+    return typeof user?.username === "string"
+      ? { username: user.username }
+      : null;
   } catch {
     clearStoredUser();
+    return null;
   }
-
-  return null;
 };
 
 export const storeUser = (username: string): AuthUser => {
-  const user: AuthUser = { username };
+  const user = { username };
   localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
   return user;
 };

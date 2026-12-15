@@ -25,10 +25,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const signOut = async () => {
     clearStoredUser();
     setUser(null);
-
-    try {
-      await logoutUser();
-    } catch {}
+    await logoutUser().catch(() => undefined);
   };
 
   return (
