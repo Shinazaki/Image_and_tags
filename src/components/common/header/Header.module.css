@@ -1,4 +1,6 @@
 .header {
+  position: relative;
+  z-index: 20;
   display: flex;
   background-color: #fffafb;
   width: 100%;

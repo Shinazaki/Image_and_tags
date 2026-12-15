@@ -1,4 +1,6 @@
 .create_post_page {
+  min-height: 100%;
+  box-sizing: border-box;
   padding: 24px;
 }
 
