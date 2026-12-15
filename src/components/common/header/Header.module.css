@@ -2,7 +2,7 @@
   display: flex;
   background-color: #fffafb;
   width: 100%;
-  height: 80px;
+  height: 4rem;
   align-items: center;
   padding: 0;
   box-sizing: border-box;
@@ -14,6 +14,9 @@
   align-items: center;
   flex-shrink: 0;
   margin-right: 3rem;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
 }
 
 .header_info img {
@@ -22,29 +25,28 @@
   margin-right: 12px;
   object-fit: contain;
   display: block;
+  flex-shrink: 0;
 }
 
 .header_info h1 {
+  min-width: 0;
   font-weight: 700;
   font-size: 32px;
   margin: 0;
-  padding-top: 4px;
   color: #3aa7a3;
+  text-overflow: ellipsis;
   white-space: nowrap;
-}
-.header_info a {
-  text-decoration: none;
-  color: inherit;
 }
 
 .main_section {
   display: flex;
   align-items: center;
   flex: 1;
+  min-width: 0;
   max-width: 560px;
   height: 70%;
   background-color: #ffffff;
-  border: 3px solid #3aa7a3;
+  border: 2px solid #3aa7a3;
   border-radius: 999px;
   overflow: hidden;
   margin-right: 1.5rem;
@@ -100,19 +102,10 @@
   display: inline-flex;
   align-items: center;
   flex-shrink: 0;
+  border-radius: 999px;
+  height: 55%;
+  overflow: hidden;
   margin-left: auto;
-  height: 70%;
-  background-color: #3aa7a3;
-  border-radius: 999px;
-  overflow: hidden;
-}
-
-.auth_section {
-  display: inline-flex;
-  align-items: center;
-  border-radius: 999px;
-  max-height: 80px;
-  overflow: hidden;
   margin-right: 1rem;
   background-color: #3aa7a3;
 }
@@ -126,6 +119,7 @@
   font-size: 20px;
   font-weight: 700;
   padding: 0 0.6rem;
+  white-space: nowrap;
   cursor: pointer;
   transition: background-color 0.4s ease;
 }
@@ -137,18 +131,79 @@
 .user_name {
   max-width: 200px;
   padding: 0 1rem;
+  display: flex;
+  align-items: center;
+  height: 100%;
   overflow: hidden;
   color: #ffffff;
   font-size: 20px;
   font-weight: 700;
   line-height: 1.4;
+  text-decoration: none;
   text-overflow: ellipsis;
   white-space: nowrap;
   border-right: 1px solid #f4f4f48c;
-  text-decoration: none;
   transition: background-color 0.4s ease;
 }
 
 .user_name:hover {
   background-color: #5ec2b7;
+}
+
+@media (max-width: 768px) {
+  .header {
+    height: auto;
+    padding-left: max(12px, env(safe-area-inset-left));
+    padding-right: max(12px, env(safe-area-inset-right));
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+
+  .header_info {
+    flex-shrink: 1;
+    order: 1;
+    gap: 8px;
+    margin-right: 0;
+  }
+
+  .header_info img {
+    width: 44px;
+    height: 44px;
+    margin-right: 0;
+  }
+
+  .main_section {
+    order: 3;
+    flex: 0 0 80%;
+    height: 33px;
+    margin: 0 auto 0.3rem;
+    max-width: none;
+  }
+
+  .search_section {
+    padding: 0 0.3rem;
+  }
+
+  .header_info h1 {
+    padding-top: 0;
+    font-size: 20px;
+  }
+
+  .auth_section {
+    order: 2;
+    height: clamp(26px, 6vw, 44px);
+    margin-right: 0;
+    align-self: center;
+  }
+
+  .auth_section button {
+    padding: 0 clamp(8px, 3vw, 14px);
+    font-size: clamp(11px, 3.4vw, 16px);
+  }
+
+  .user_name {
+    max-width: clamp(70px, 28vw, 120px);
+    padding: 0 clamp(8px, 3vw, 14px);
+    font-size: clamp(11px, 3.4vw, 16px);
+  }
 }

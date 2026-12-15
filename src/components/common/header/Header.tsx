@@ -13,12 +13,10 @@ export const Header = () => {
 
   return (
     <header className={styles.header}>
-      <div className={styles.header_info}>
-        <img src="/icons/logo.svg" alt="logo" />
-        <h1>
-          <a href="/">Подслушано РАФ</a>
-        </h1>
-      </div>
+      <Link to="/" className={styles.header_info} aria-label="На главную">
+        <img src="/icons/logo.svg" alt="" />
+        <h1>Подслушано РАФ</h1>
+      </Link>
       <div className={styles.main_section}>
         <div className={styles.search_section}>
           <img src="/icons/search_icon.svg" alt="search icon"></img>
@@ -45,7 +43,7 @@ export const Header = () => {
             className={styles.btn_login}
             onClick={() => navigate("/login")}
           >
-            Авторизоваться
+            Войти
           </button>
           <button
             type="button"
