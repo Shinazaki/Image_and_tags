@@ -11,6 +11,11 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U project -d images_tag_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
     networks:
       - image_and_tags_network
 
@@ -23,6 +28,11 @@ services:
     command: redis-server --appendonly yes
     volumes:
       - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
     networks:
       - image_and_tags_network
 
@@ -39,6 +49,30 @@ services:
     command: server /data --console-address ":9001"
     volumes:
       - minio_data:/data
+    networks:
+      - image_and_tags_network
+
+  backend:
+    build: .
+    container_name: image_and_tags_backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      DB_URL: postgresql+asyncpg://project:oppai@postgres:5432/images_tag_db
+      REDIS_URL: redis://redis:6379/0
+      MINIO_ENDPOINT: minio:9000
+      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:-minioadmin}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:-minioadmin}
+      MINIO_BUCKET: images
+      MINIO_SECURE: "false"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_started
     networks:
       - image_and_tags_network
 
