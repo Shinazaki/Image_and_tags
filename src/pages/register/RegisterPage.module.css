@@ -5,8 +5,8 @@
     #fffafb85 52%,
     #4cb5ad 100%
   );
-  height: 100vh;
-  padding: 24px 0 0 24px;
+  min-height: calc(100vh - 120px);
+  width: auto;
 }
 
 .wrapper {
@@ -27,7 +27,7 @@
   flex: 1;
   background-color: #f9f7f8;
   border-radius: 28px;
-  padding: 40px 64px;
+  padding: 3% 4%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -40,14 +40,7 @@
   padding: 0;
 }
 
-.successMessage {
-  color: #25d934;
-  font-weight: 600;
-  padding: 0;
-}
-
 .container h1 {
-  margin: 0 0 25px 0;
   font-size: 56px;
   font-weight: 700;
   color: #3aa7a3;
@@ -83,4 +76,54 @@
 
 .container button:hover {
   filter: brightness(0.95);
+}
+
+@media (max-width: 768px) {
+  .wrapper {
+    padding: 16px;
+    margin: 0;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 0;
+  }
+
+  .container {
+    flex: 0 1 auto;
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto;
+    padding: 20px 16px 24px;
+    border-radius: 18px;
+    gap: 10px;
+    box-sizing: border-box;
+  }
+
+  .container h1 {
+    font-size: 28px;
+    margin: 0 0 8px;
+    text-align: center;
+  }
+
+  .container input {
+    height: 52px;
+    font-size: 16px;
+    padding: 0 16px;
+    border-radius: 12px;
+  }
+
+  .container button {
+    width: 100%;
+    padding: 12px 20px;
+    font-size: 16px;
+    border-radius: 10px;
+  }
+
+  .wrapper img {
+    display: none;
+  }
+
+  .container input::placeholder {
+    font-weight: 400;
+    color: #6b6b6b;
+  }
 }
