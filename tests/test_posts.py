@@ -34,4 +34,3 @@ def test_create_post_without_auth(client,fake_db):
     assert len(fake_db["posts"]) == 0
 
 
-з

@@ -6,7 +6,6 @@ from dependencies.auth import require_admin
 from schemas.tag import (
     TagBanSchema,
     TagListResponse,
-    TagMergeSchema,
     TagReadSchema,
     TagRenameSchema,
 )
@@ -33,11 +32,6 @@ async def list_all_tags(
         limit=limit,
         is_banned=is_banned,
     )
-
-
-@router.post("/merge", response_model=TagReadSchema, summary="Merge duplicate tag into target tag (admin)")
-async def merge_tags(data: TagMergeSchema, service: TagServiceDep):
-    return await service.merge_tags(data.source_tag_id, data.target_tag_id)
 
 
 @router.patch("/{tag_id}/ban", response_model=TagReadSchema, summary="Ban or unban tag (admin)")
