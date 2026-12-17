@@ -6,13 +6,14 @@ from dotenv import load_dotenv
 load_dotenv()
 
 SMTP_HOST = os.getenv("SMTP_HOST")
-SMTP_PORT = int(os.getenv("SMTP_PORT"))
+SMTP_PORT = int(os.getenv("SMTP_PORT", "465"))
 SMTP_USER = os.getenv("SMTP_USER")
 SMTP_PASSWORD = os.getenv("SMTP_PASSWORD")
+APP_URL = os.getenv("APP_URL", "http://localhost:8000").rstrip("/")
 
 
 async def send_verification_email(to_email: str, token: str) -> None:
-    verify_url = f"http://localhost:8000/auth/register/verify?token={token}"
+    verify_url = f"{APP_URL}/auth/register/verify?token={token}"
 
     message = EmailMessage()
     message["From"] = SMTP_USER
