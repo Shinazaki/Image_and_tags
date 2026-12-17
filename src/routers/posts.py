@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Form, Query, UploadFile
 
@@ -37,8 +37,9 @@ async def get_posts(
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
     tags: Annotated[list[str] | None, Query()] = None,
     q: Annotated[str | None, Query(max_length=128)] = None,
+    sort: Annotated[Literal["new", "old"], Query()] = "new",
 ):
-    return await service.get_feed(page=page, limit=limit, raw_tags=tags, search=q)
+    return await service.get_feed(page=page, limit=limit, raw_tags=tags, search=q, sort = sort)
 
 
 @router.get("/{post_id}", response_model=PostReadSchema, summary="Get post by ID")

@@ -134,6 +134,7 @@ class PostService:
         limit: int,
         raw_tags: list[str] | None = None,
         search: str | None = None,
+        sort: str = "new"
     ) -> PaginatedPostsSchema:
         normalized_tags: list[str] | None = None
         if raw_tags is not None:
@@ -152,6 +153,7 @@ class PostService:
             limit=limit,
             tags=normalized_tags,
             search=cleaned_search,
+            sort=sort
         )
         return PaginatedPostsSchema(
             items=[self._to_feed_item_schema(post) for post in posts],
