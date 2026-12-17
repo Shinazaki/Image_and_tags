@@ -9,6 +9,7 @@ import CreatePostPage from "./pages/create-post/CreatePostPage";
 import { PostDetailPage } from "./pages/post-detail/PostDetailPage";
 import { AuthProvider } from "./auth/AuthContext";
 import { Footer } from "./components/common/footer/Footer";
+import AboutUsPage from "./pages/about-us/AboutUsPage";
 
 function App() {
   return (
@@ -20,6 +21,7 @@ function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
+            <Route path="/about_us" element={<AboutUsPage />} />
             <Route path="/create_post" element={<CreatePostPage />} />
             <Route path="/post/:id" element={<PostDetailPage />} />
             <Route path="*" element={<NotFoundPage />} />
