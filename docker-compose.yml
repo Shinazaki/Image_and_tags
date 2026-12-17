@@ -4,9 +4,9 @@ services:
     container_name: local_postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: project
-      POSTGRES_PASSWORD: oppai
-      POSTGRES_DB: images_tag_db
+      POSTGRES_USER: ${POSTGRES_USER:-project}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-oppai}
+      POSTGRES_DB: ${POSTGRES_DB:-images_tag_db}
     ports:
       - "5432:5432"
     volumes:
