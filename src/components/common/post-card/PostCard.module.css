@@ -9,14 +9,12 @@
 .post_card {
   min-width: 0;
   aspect-ratio: 1 / 1.08;
-  border-radius: 12px;
 }
 
 .image_placeholder {
   background-color: #d9d9d9;
   width: 100%;
   height: 100%;
-  border-radius: 12px;
   overflow: hidden;
 }
 

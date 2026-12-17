@@ -1,22 +1,15 @@
-.card_link {
-  display: block;
-  min-width: 0;
-  margin-bottom: 1rem;
-  color: inherit;
-  text-decoration: none;
-}
-
-.post_card {
-  min-width: 0;
-  aspect-ratio: 1 / 1.08;
-  border-radius: 12px;
+.author_card {
+  height: auto;
+  display: flex;
+  flex-direction: column;
 }
 
 .image_placeholder {
   background-color: #d9d9d9;
   width: 100%;
-  height: 100%;
+  aspect-ratio: 1 / 1;
   border-radius: 12px;
+  height: 100%;
   overflow: hidden;
 }
 
@@ -25,9 +18,35 @@
   height: 100%;
   object-fit: cover;
   display: block;
+  border-radius: 12px;
   transition: transform 0.3s ease;
 }
 
-.card_link:hover .image_placeholder img {
+.image_placeholder img:hover {
   transform: scale(1.04);
+}
+
+.content {
+  width: 100%;
+}
+
+.name {
+  width: 100%;
+  font-weight: 600;
+  align-items: center;
+  margin: 0;
+  font-size: 28px;
+}
+
+.role {
+  width: 100%;
+  font-size: 16px;
+  align-items: center;
+}
+
+.description {
+  text-align: center;
+  width: 100%;
+  color: #000000;
+  font-size: 18px;
 }

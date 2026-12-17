@@ -1,6 +1,6 @@
-import styles from "./PostCard.module.css";
+import styles from "./AuthorCard.module.css";
 
-interface AuthorCardData {
+export interface AuthorCardData {
   name: string;
   description: string;
   image_url: string;
@@ -12,19 +12,16 @@ interface AuthorCardProps {
   authorCard: AuthorCardData;
 }
 
-export const PostCard = ({ authorCard }: AuthorCardProps) => {
+export const AuthorCard = ({ authorCard }: AuthorCardProps) => {
   const { name, description, image_url, role, quote } = authorCard;
 
   return (
-    <article className={styles.post_card}>
+    <article className={styles.author_card}>
       <div className={styles.image_placeholder}>
         <img
           src={image_url || "/images/rock_question.png"}
           alt={name}
           loading="lazy"
-          onError={(e) => {
-            e.currentTarget.src = "/images/rock_question.png";
-          }}
         />
       </div>
 
@@ -33,9 +30,9 @@ export const PostCard = ({ authorCard }: AuthorCardProps) => {
         <span className={styles.role}>{role}</span>
         <p className={styles.description}>{description}</p>
 
-        <blockquote className={styles.quote}>
+        {/* <blockquote className={styles.quote}>
           <p>{quote}</p>
-        </blockquote>
+        </blockquote> */}
       </div>
     </article>
   );
