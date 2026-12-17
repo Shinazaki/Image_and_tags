@@ -6,7 +6,13 @@ from database.minio import StorageDep
 from models.models import User
 from repositories.token import TokenRepoDep
 from repositories.user import UserRepoDep
-from schemas.user import ChangePasswordScheme, UserAddScheme, UserLoginScheme, UserMeScheme
+from schemas.user import (
+    ChangePasswordScheme,
+    ResendVerificationScheme,
+    UserAddScheme,
+    UserLoginScheme,
+    UserMeScheme,
+)
 from utils.email_verification import create_token, decode_token
 from utils.image import MAX_AVATAR_SIZE, read_and_validate_image
 from utils.jwt import (
@@ -45,9 +51,31 @@ class AuthService:
             raise HTTPException(status_code=409, detail="Email already exists")
 
         await self.repo.add_user(data, hashing_password(data.password))
+        await self.token_repo.acquire_resend_lock(data.email, ttl_seconds=60)
         token = create_token(data.email)
         background.add_task(send_verification_email, data.email, token)
         return {"message": "Check your email to verificate account"}
+
+    async def resend_verification(
+        self,
+        data: ResendVerificationScheme,
+        background: BackgroundTasks,
+    ) -> dict:
+        allowed = await self.token_repo.acquire_resend_lock(data.email, ttl_seconds=60)
+        if not allowed:
+            raise HTTPException(
+                status_code=429,
+                detail="Please wait 60 seconds before requesting another verification email",
+            )
+
+        user = await self.repo.get_user_by_email(data.email)
+        if user and not user.is_verified:
+            token = create_token(user.email)
+            background.add_task(send_verification_email, user.email, token)
+
+        return {
+            "message": "If the account exists and is not verified, a verification email has been sent"
+        }
 
     async def verify_email(self, token: str) -> dict:
         email = decode_token(token)

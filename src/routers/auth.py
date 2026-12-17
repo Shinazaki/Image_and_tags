@@ -4,7 +4,13 @@ from typing import Annotated
 from fastapi import APIRouter, BackgroundTasks, Cookie, Response, UploadFile
 
 from dependencies.auth import CurrentUserDep
-from schemas.user import ChangePasswordScheme, UserAddScheme, UserLoginScheme, UserMeScheme
+from schemas.user import (
+    ChangePasswordScheme,
+    ResendVerificationScheme,
+    UserAddScheme,
+    UserLoginScheme,
+    UserMeScheme,
+)
 from services.auth import AuthServiceDep
 from utils.jwt import ACCESS_EXPIRE_SECONDS, REFRESH_EXPIRE_SECONDS
 
@@ -50,6 +56,15 @@ async def registration(data: UserAddScheme, service: AuthServiceDep, background:
 @router.get("/register/verify", summary="Email verification")
 async def verify_email(token: str, service: AuthServiceDep):
     return await service.verify_email(token)
+
+
+@router.post("/resend-verification", summary="Resend verification email")
+async def resend_verification(
+    data: ResendVerificationScheme,
+    service: AuthServiceDep,
+    background: BackgroundTasks,
+):
+    return await service.resend_verification(data, background)
 
 
 @router.post("/login", summary="Login")

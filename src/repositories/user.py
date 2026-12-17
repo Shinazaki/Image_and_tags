@@ -33,6 +33,10 @@ class UserRepository(BaseRepository):
         query = select(User).where(User.id == user_id)
         return await self.session.scalar(query)
 
+    async def get_user_by_email(self, email: str) -> User | None:
+        query = select(User).where(User.email == email)
+        return await self.session.scalar(query)
+
     async def change_verification_status(self, email: str) -> bool:
         user = await self.session.scalar(select(User).where(User.email == email))
         if not user:

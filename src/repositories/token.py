@@ -23,5 +23,18 @@ class TokenRepository:
     async def delete_refresh_token(self, jti: str) -> None:
         await self.redis.delete(self._key(jti))
 
+    @staticmethod
+    def _resend_key(email: str) -> str:
+        return f"resend_email:{email}"
+
+    async def acquire_resend_lock(self, email: str, ttl_seconds: int = 60) -> bool:
+        result = await self.redis.set(
+            self._resend_key(email),
+            "1",
+            ex=ttl_seconds,
+            nx=True,
+        )
+        return bool(result)
+
 
 TokenRepoDep = Annotated[TokenRepository, Depends()]
