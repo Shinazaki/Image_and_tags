@@ -45,5 +45,11 @@ class UserRepository(BaseRepository):
         user.password_hash = hashed_password
         await self.session.commit()
 
+    async def update_avatar(self, user: User, avatar_key: str | None) -> User:
+        user.avatar_key = avatar_key
+        await self.session.commit()
+        await self.session.refresh(user)
+        return user
+
 
 UserRepoDep = Annotated[UserRepository, Depends()]

@@ -46,12 +46,15 @@ class PostRepository(BaseRepository):
         page: int,
         limit: int,
         tags: list[str] | None = None,
+        search: str | None = None,
     ) -> tuple[list[Post], int]:
         conditions = []
         if tags:
             conditions.append(
                 Post.tags.any(and_(Tag.name.in_(tags), Tag.is_banned.is_(False)))
             )
+        if search:
+            conditions.append(Post.name.ilike(f"%{search}%"))
 
         count_query = select(func.count(Post.id)).where(*conditions)
         total = await self.session.scalar(count_query)

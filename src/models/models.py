@@ -17,6 +17,7 @@ class User(Base):
     role: Mapped[str] = mapped_column(String(length=16), default="user")
     password_hash: Mapped[str] = mapped_column(String(length=128))
     is_verified: Mapped[bool] = mapped_column(default=False)
+    avatar_key: Mapped[str | None] = mapped_column(String(length=255), nullable=True, default=None)
 
     posts: Mapped[list["Post"]] = relationship(back_populates="author", cascade="all, delete-orphan")
 

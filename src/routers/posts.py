@@ -36,8 +36,9 @@ async def get_posts(
     page: Annotated[int, Query(ge=1)] = 1,
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
     tags: Annotated[list[str] | None, Query()] = None,
+    q: Annotated[str | None, Query(max_length=128)] = None,
 ):
-    return await service.get_feed(page=page, limit=limit, raw_tags=tags)
+    return await service.get_feed(page=page, limit=limit, raw_tags=tags, search=q)
 
 
 @router.get("/{post_id}", response_model=PostReadSchema, summary="Get post by ID")

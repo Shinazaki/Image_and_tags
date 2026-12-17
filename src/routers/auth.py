@@ -1,10 +1,10 @@
 import os
 from typing import Annotated
 
-from fastapi import APIRouter, BackgroundTasks, Cookie, Response
+from fastapi import APIRouter, BackgroundTasks, Cookie, Response, UploadFile
 
 from dependencies.auth import CurrentUserDep
-from schemas.user import ChangePasswordScheme, UserAddScheme, UserLoginScheme
+from schemas.user import ChangePasswordScheme, UserAddScheme, UserLoginScheme, UserMeScheme
 from services.auth import AuthServiceDep
 from utils.jwt import ACCESS_EXPIRE_SECONDS, REFRESH_EXPIRE_SECONDS
 
@@ -80,3 +80,22 @@ async def change_password(
     service: AuthServiceDep,
 ):
     return await service.change_password(current_user, data)
+
+
+@router.get("/me", response_model=UserMeScheme, summary="Get current user profile")
+async def get_me(current_user: CurrentUserDep, service: AuthServiceDep):
+    return service.get_me(current_user)
+
+
+@router.patch("/me/avatar", response_model=UserMeScheme, summary="Upload or update avatar")
+async def update_avatar(
+    avatar: UploadFile,
+    current_user: CurrentUserDep,
+    service: AuthServiceDep,
+):
+    return await service.update_avatar(current_user, avatar)
+
+
+@router.delete("/me/avatar", response_model=UserMeScheme, summary="Delete avatar")
+async def delete_avatar(current_user: CurrentUserDep, service: AuthServiceDep):
+    return await service.delete_avatar(current_user)

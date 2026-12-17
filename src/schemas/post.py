@@ -12,13 +12,17 @@ class PostAuthorSchema(BaseModel):
     username: str
 
 
+class PostDetailAuthorSchema(PostAuthorSchema):
+    avatar_url: str | None = None
+
+
 class PostReadSchema(BaseModel):
     id: int
     name: str
     description: str | None
     image_url: str
     created_at: datetime
-    author: PostAuthorSchema
+    author: PostDetailAuthorSchema
     tags: list[TagShortSchema]
 
 

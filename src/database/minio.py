@@ -69,8 +69,14 @@ class MinioStorage:
             if exc.code not in {"NoSuchKey", "NoSuchBucket"}:
                 raise
 
-    async def upload_image(self, data: bytes, content_type: str, extension: str) -> str:
-        object_key = f"posts/{uuid.uuid4()}{extension}"
+    async def upload_image(
+        self,
+        data: bytes,
+        content_type: str,
+        extension: str,
+        folder: str = "posts",
+    ) -> str:
+        object_key = f"{folder}/{uuid.uuid4()}{extension}"
         await asyncio.to_thread(self._upload_sync, object_key, data, content_type)
         return object_key
 
