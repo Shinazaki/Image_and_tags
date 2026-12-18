@@ -35,4 +35,23 @@ class ChangePasswordScheme(BaseModel):
     old_password: str = Field(min_length=8, max_length=32)
     new_password: str = Field(min_length=8, max_length=32)
 
+
+class UserMeScheme(BaseModel):
+    id: int
+    username: str
+    name: str
+    surname: str
+    email: str
+    role: str
+    avatar_url: str | None = None
+
+
+class ResendVerificationScheme(BaseModel):
+    email: EmailStr
+
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, value: str) -> str:
+        return value.strip().lower()
+
  

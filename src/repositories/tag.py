@@ -1,7 +1,7 @@
 from typing import Annotated
 
 from fastapi import Depends
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 
 from models.models import Tag
 from repositories.base import BaseRepository
@@ -40,7 +40,12 @@ class TagRepository(BaseRepository):
         if is_banned is not None:
             conditions.append(Tag.is_banned.is_(is_banned))
         if search:
-            conditions.append(Tag.name.ilike(f"%{search}%"))
+            if len(search) >= 3:
+                conditions.append(
+                    or_(Tag.name.ilike(f"%{search}%"), func.similarity(Tag.name, search) > 0.3)
+                )
+            else:
+                conditions.append(Tag.name.ilike(f"%{search}%"))
 
         count_query = select(func.count(Tag.id)).where(*conditions)
         total = await self.session.scalar(count_query)

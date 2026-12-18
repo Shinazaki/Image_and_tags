@@ -1,3 +1,4 @@
+import re
 from typing import Annotated
 
 from fastapi import Depends, HTTPException, UploadFile
@@ -6,24 +7,25 @@ from database.minio import StorageDep
 from models.models import Post, User
 from repositories.post import PostRepoDep
 from repositories.tag import TagRepoDep
-from schemas.post import PaginatedPostsSchema, PostAuthorSchema, PostFeedItemSchema, PostReadSchema
+from schemas.post import (
+    PaginatedPostsSchema,
+    PostAuthorSchema,
+    PostDetailAuthorSchema,
+    PostFeedItemSchema,
+    PostReadSchema,
+)
 from schemas.tag import TagShortSchema
+from utils.image import MAX_POST_IMAGE_SIZE, read_and_validate_image
 
-ALLOWED_IMAGE_TYPES: dict[str, str] = {
-    "image/jpeg": ".jpg",
-    "image/png": ".png",
-    "image/webp": ".webp",
-    "image/gif": ".gif",
-}
-MAX_IMAGE_SIZE = 10 * 1024 * 1024
 MAX_TAGS_PER_POST = 20
+MAX_TAG_LENGTH = 64
 
 
 def normalize_tags(raw_tags: list[str]) -> list[str]:
     result: list[str] = []
     seen: set[str] = set()
     for entry in raw_tags:
-        for part in entry.split(","):
+        for part in re.split(r"[,\s]+", entry):
             cleaned = part.strip().lstrip("#").lower()
             if cleaned and cleaned not in seen:
                 seen.add(cleaned)
@@ -38,13 +40,22 @@ class PostService:
         self.storage = storage
 
     def _to_read_schema(self, post: Post) -> PostReadSchema:
+        avatar_url = (
+            self.storage.get_image_url(post.author.avatar_key)
+            if post.author.avatar_key
+            else None
+        )
         return PostReadSchema(
             id=post.id,
             name=post.name,
             description=post.description,
             image_url=self.storage.get_image_url(post.image_key),
             created_at=post.created_at,
-            author=PostAuthorSchema.model_validate(post.author),
+            author=PostDetailAuthorSchema(
+                id=post.author.id,
+                username=post.author.username,
+                avatar_url=avatar_url,
+            ),
             tags=[TagShortSchema.model_validate(tag) for tag in post.tags if not tag.is_banned],
         )
 
@@ -84,17 +95,7 @@ class PostService:
             if len(tag_name) > 64:
                 raise HTTPException(status_code=400, detail=f"Tag '{tag_name}' exceeds 64 characters")
 
-        if image.content_type not in ALLOWED_IMAGE_TYPES:
-            raise HTTPException(
-                status_code=400,
-                detail="Unsupported image format. Allowed: jpeg, png, webp, gif",
-            )
-
-        content = await image.read()
-        if not content:
-            raise HTTPException(status_code=400, detail="Uploaded image file is empty")
-        if len(content) > MAX_IMAGE_SIZE:
-            raise HTTPException(status_code=413, detail="Image size exceeds 10 MB limit")
+        content, ext = await read_and_validate_image(image, max_size=MAX_POST_IMAGE_SIZE)
 
         existing_tags = await self.tag_repo.get_by_names(tags)
         banned_names = [tag.name for tag in existing_tags if tag.is_banned]
@@ -104,7 +105,6 @@ class PostService:
                 detail=f"Banned tags are not allowed: {', '.join(banned_names)}",
             )
 
-        ext = ALLOWED_IMAGE_TYPES[image.content_type]
         image_key = await self.storage.upload_image(content, image.content_type, ext)
 
         try:
@@ -132,18 +132,34 @@ class PostService:
         self,
         page: int,
         limit: int,
-        raw_tags: list[str] | None = None,
+        search: str | None = None,
+        sort: str = "new"
     ) -> PaginatedPostsSchema:
-        normalized_tags = normalize_tags(raw_tags) if raw_tags else []
+        cleaned_search = search.strip() if search else None
+        if cleaned_search == "":
+            cleaned_search = None
+
+        tag_tokens: list[str] | None = None
+        if cleaned_search:
+            tag_tokens = [
+                tag for tag in normalize_tags([cleaned_search]) if len(tag) <= MAX_TAG_LENGTH
+            ][:MAX_TAGS_PER_POST]
+
         posts, total = await self.post_repo.get_feed(
             page=page,
             limit=limit,
-            tags=normalized_tags or None,
+            search=cleaned_search,
+            tag_tokens=tag_tokens or None,
+            sort=sort,
         )
         return PaginatedPostsSchema(
             items=[self._to_feed_item_schema(post) for post in posts],
             total=total,
         )
+
+    async def get_random_posts(self, limit: int) -> list[PostFeedItemSchema]:
+        posts = await self.post_repo.get_random(limit=limit)
+        return [self._to_feed_item_schema(post) for post in posts]
 
     async def get_post(self, post_id: int) -> PostReadSchema:
         post = await self.post_repo.get_by_id(post_id)

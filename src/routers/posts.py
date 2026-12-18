@@ -1,9 +1,9 @@
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Form, Query, UploadFile
 
 from dependencies.auth import CurrentUserDep
-from schemas.post import PaginatedPostsSchema, PostReadSchema
+from schemas.post import PaginatedPostsSchema, PostFeedItemSchema, PostReadSchema
 from services.post import PostServiceDep
 
 router = APIRouter(
@@ -30,14 +30,23 @@ async def create_post(
     )
 
 
-@router.get("", response_model=PaginatedPostsSchema, summary="Get posts feed or search by tags")
+@router.get("", response_model=PaginatedPostsSchema, summary="Get posts feed or search by title and tags")
 async def get_posts(
     service: PostServiceDep,
     page: Annotated[int, Query(ge=1)] = 1,
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
-    tags: Annotated[list[str] | None, Query()] = None,
+    q: Annotated[str | None, Query(max_length=128)] = None,
+    sort: Annotated[Literal["new", "old"], Query()] = "new",
 ):
-    return await service.get_feed(page=page, limit=limit, raw_tags=tags)
+    return await service.get_feed(page=page, limit=limit, search=q, sort=sort)
+
+
+@router.get("/random", response_model=list[PostFeedItemSchema], summary="Get random posts")
+async def get_random_posts(
+    service: PostServiceDep,
+    limit: Annotated[int, Query(ge=1, le=100)] = 10,
+):
+    return await service.get_random_posts(limit=limit)
 
 
 @router.get("/{post_id}", response_model=PostReadSchema, summary="Get post by ID")

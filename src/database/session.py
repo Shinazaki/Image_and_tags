@@ -3,6 +3,7 @@ from typing import Annotated
 
 from dotenv import load_dotenv
 from fastapi import Depends
+from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase
 
@@ -22,6 +23,14 @@ class Base(DeclarativeBase):
     pass
 
 async def create_db():
+    import models.models  # noqa: F401
+
     async with engine.begin() as connection:
-        # await connection.run_sync(Base.metadata.drop_all)
+        await connection.execute(text("CREATE EXTENSION IF NOT EXISTS pg_trgm"))
         await connection.run_sync(Base.metadata.create_all)
+        await connection.execute(
+            text("CREATE INDEX IF NOT EXISTS ix_post_name_trgm ON post USING gin (name gin_trgm_ops)")
+        )
+        await connection.execute(
+            text("CREATE INDEX IF NOT EXISTS ix_tag_name_trgm ON tag USING gin (name gin_trgm_ops)")
+        )

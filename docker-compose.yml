@@ -4,13 +4,18 @@ services:
     container_name: local_postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: project
-      POSTGRES_PASSWORD: oppai
-      POSTGRES_DB: images_tag_db
+      POSTGRES_USER: ${POSTGRES_USER:-project}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-oppai}
+      POSTGRES_DB: ${POSTGRES_DB:-images_tag_db}
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U project -d images_tag_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
     networks:
       - image_and_tags_network
 
@@ -23,6 +28,11 @@ services:
     command: redis-server --appendonly yes
     volumes:
       - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
     networks:
       - image_and_tags_network
 
@@ -39,6 +49,24 @@ services:
     command: server /data --console-address ":9001"
     volumes:
       - minio_data:/data
+    networks:
+      - image_and_tags_network
+
+  backend:
+    build: .
+    container_name: image_and_tags_backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env.docker
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_started
     networks:
       - image_and_tags_network
 
