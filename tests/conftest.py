@@ -1,0 +1,220 @@
+from datetime import datetime, timezone
+from types import SimpleNamespace
+
+import pytest
+from fastapi.testclient import TestClient
+
+from database.minio import get_storage
+from main import app
+from repositories.post import PostRepository
+from repositories.tag import TagRepository
+from repositories.token import TokenRepository
+from repositories.user import UserRepository
+from utils.jwt import create_access_token
+from utils.password_hash import hashing_password
+
+
+class FakeSession:
+    async def rollback(self):
+        pass
+
+
+class FakeUserRepo:
+    def __init__(self, users: list):
+        self.users = users
+
+    async def add_user(self, data, hashed_password: str):
+        self.users.append(
+            SimpleNamespace(
+                id=len(self.users) + 1,
+                username=data.username,
+                name=data.name,
+                surname=data.surname,
+                email=data.email,
+                role="user",
+                password_hash=hashed_password,
+                is_verified=False,
+            )
+        )
+
+    async def check_user_exists(self, email: str, username: str):
+        for user in self.users:
+            if user.email == email or user.username == username:
+                return user
+        return None
+
+    async def get_user(self, username: str):
+        for user in self.users:
+            if user.username == username:
+                return user
+        return None
+
+    async def get_user_by_id(self, user_id: int):
+        for user in self.users:
+            if user.id == user_id:
+                return user
+        return None
+
+    async def change_verification_status(self, email: str):
+        for user in self.users:
+            if user.email == email:
+                user.is_verified = True
+                return True
+        return False
+
+    async def update_password(self, user, hashed_password: str):
+        user.password_hash = hashed_password
+
+
+class FakeTokenRepo:
+    def __init__(self, tokens: dict):
+        self.tokens = tokens
+
+    async def save_refresh_token(self, jti: str, user_id: int, ttl_seconds: int):
+        self.tokens[jti] = user_id
+
+    async def get_user_id_by_jti(self, jti: str):
+        return self.tokens.get(jti)
+
+    async def delete_refresh_token(self, jti: str):
+        self.tokens.pop(jti, None)
+
+
+class FakeTagRepo:
+    def __init__(self, tags: list):
+        self.tags = tags
+
+    async def get_by_names(self, names: list[str]):
+        return [tag for tag in self.tags if tag.name in names]
+
+    async def create_many(self, names: list[str]):
+        created = []
+        for name in names:
+            tag = SimpleNamespace(
+                id=len(self.tags) + 1,
+                name=name,
+                usage_count=0,
+                is_banned=False,
+            )
+            self.tags.append(tag)
+            created.append(tag)
+        return created
+
+
+class FakePostRepo:
+    def __init__(self, posts: list, users: list):
+        self.posts = posts
+        self.users = users
+        self.session = FakeSession()
+
+    async def create_post(self, user_id: int, name: str, description: str | None, image_key: str, tags: list):
+        for tag in tags:
+            tag.usage_count += 1
+
+        author = next(u for u in self.users if u.id == user_id)
+        post = SimpleNamespace(
+            id=len(self.posts) + 1,
+            user_id=user_id,
+            name=name,
+            description=description,
+            image_key=image_key,
+            created_at=datetime.now(timezone.utc),
+            author=author,
+            tags=list(tags),
+        )
+        self.posts.append(post)
+        return post
+
+    async def get_by_id(self, post_id: int):
+        for post in self.posts:
+            if post.id == post_id:
+                return post
+        return None
+
+    async def get_feed(self, page: int, limit: int, tags: list[str] | None = None):
+        items = list(self.posts)
+        if tags:
+            items = [
+                post
+                for post in items
+                if any(tag.name in tags and not tag.is_banned for tag in post.tags)
+            ]
+        items.reverse()
+        start = (page - 1) * limit
+        return items[start : start + limit], len(items)
+
+    async def delete_post(self, post):
+        for tag in post.tags:
+            tag.usage_count = max(0, tag.usage_count - 1)
+        self.posts.remove(post)
+
+
+class FakeStorage:
+    def __init__(self, files: dict):
+        self.files = files
+
+    async def upload_image(self, data: bytes, content_type: str, extension: str):
+        key = f"posts/image_{len(self.files) + 1}{extension}"
+        self.files[key] = data
+        return key
+
+    async def delete_image(self, object_key: str):
+        self.files.pop(object_key, None)
+
+    def get_image_url(self, object_key: str):
+        return f"http://localhost:9000/posts/{object_key}"
+
+
+@pytest.fixture
+def fake_db():
+    return {
+        "users": [],
+        "tokens": {},
+        "tags": [],
+        "posts": [],
+        "files": {},
+        "sent_emails": [],
+    }
+
+
+@pytest.fixture
+def client(fake_db, monkeypatch):
+
+    async def fake_send_email(to_email: str, token: str):
+        fake_db["sent_emails"].append((to_email, token))
+
+    monkeypatch.setattr("services.auth.send_verification_email", fake_send_email)
+
+    app.dependency_overrides[UserRepository] = lambda: FakeUserRepo(fake_db["users"])
+    app.dependency_overrides[TokenRepository] = lambda: FakeTokenRepo(fake_db["tokens"])
+    app.dependency_overrides[TagRepository] = lambda: FakeTagRepo(fake_db["tags"])
+    app.dependency_overrides[PostRepository] = lambda: FakePostRepo(fake_db["posts"], fake_db["users"])
+    app.dependency_overrides[get_storage] = lambda: FakeStorage(fake_db["files"])
+
+    with TestClient(app) as test_client:
+        yield test_client
+
+    app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def verified_user(fake_db):
+    user = SimpleNamespace(
+        id=len(fake_db["users"]) + 1,
+        username="test_user",
+        name="Test",
+        surname="User",
+        email="rct.test@bsu.by",
+        role="user",
+        password_hash=hashing_password("password123"),
+        is_verified=True,
+    )
+    fake_db["users"].append(user)
+    return user
+
+
+@pytest.fixture
+def user_cookies(verified_user):
+    token = create_access_token(verified_user.id, verified_user.role)
+    return {"access_token": token}
+
