@@ -54,6 +54,8 @@ class PostService:
             author=PostDetailAuthorSchema(
                 id=post.author.id,
                 username=post.author.username,
+                name=post.author.name,
+                surname=post.author.surname,
                 avatar_url=avatar_url,
             ),
             tags=[TagShortSchema.model_validate(tag) for tag in post.tags if not tag.is_banned],

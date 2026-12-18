@@ -14,6 +14,9 @@ class PostAuthorSchema(BaseModel):
 
 class PostDetailAuthorSchema(PostAuthorSchema):
     avatar_url: str | None = None
+    username: str
+    name: str
+    surname: str
 
 
 class PostReadSchema(BaseModel):
