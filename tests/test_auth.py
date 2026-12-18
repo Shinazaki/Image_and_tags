@@ -5,14 +5,14 @@ def test_post_invalid_email(client):
       }
     )
     assert response.status_code==422
-def test_post_long_email2(client):
+def test_post_long_email(client):
     response=client.post(
         "/auth/register",
         json={"username": "Aglay","name": "Agl","surname": "Radik","email": "polinkawzwewewewerwerk@example.com","password": "23454332"
        }
     )
     assert response.status_code==422
-def test_post_small_email2(client):
+def test_post_small_email(client):
     response=client.post(
         "/auth/register",
         json={"username": "Aglay","name": "Agl","surname": "Radik","email": "polinkawzwewewewerwer@example.com","password": "23454332"
