@@ -1,4 +1,4 @@
-import { apiClient } from "./client";
+import {apiClient} from "./client";
 
 export interface Tag {
   id: number;
@@ -10,6 +10,8 @@ export interface Tag {
 export interface PostAuthor {
   id: number;
   username: string;
+  name: string;
+  surname: string;
   avatar_url: string;
 }
 
@@ -61,18 +63,31 @@ export const createPost = async (data: CreatePostPayload): Promise<Post> => {
 };
 
 export const getPosts = async ({
-  page = 1,
-  limit = 9,
-  q,
-  sort,
-  signal,
-}: GetPostsParams): Promise<PaginatedPosts> => {
+                                 page = 1,
+                                 limit = 9,
+                                 q,
+                                 sort,
+                                 signal,
+                               }: GetPostsParams): Promise<PaginatedPosts> => {
   const response = await apiClient.get<PaginatedPosts>("/posts", {
     params: {
       page,
       limit,
-      ...(q ? { q } : {}),
-      ...(sort ? { sort } : {}),
+      ...(q ? {q} : {}),
+      ...(sort ? {sort} : {}),
+    },
+    signal,
+  });
+  return response.data;
+};
+
+export const getRandomPosts = async ({
+                                       limit = 9,
+                                       signal,
+                                     }: GetPostsParams): Promise<Post[]> => {
+  const response = await apiClient.get<Post[]>("/posts/random", {
+    params: {
+      limit,
     },
     signal,
   });
