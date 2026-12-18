@@ -24,6 +24,8 @@ class PostReadSchema(BaseModel):
     created_at: datetime
     author: PostDetailAuthorSchema
     tags: list[TagShortSchema]
+    likes_count: int = 0
+    is_liked: bool = False
 
 
 class PostFeedItemSchema(BaseModel):
@@ -32,6 +34,8 @@ class PostFeedItemSchema(BaseModel):
     image_url: str
     author: PostAuthorSchema
     tags: list[TagShortSchema]
+    likes_count: int = 0
+    is_liked: bool = False
 
 
 class PaginatedPostsSchema(BaseModel):
