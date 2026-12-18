@@ -25,7 +25,7 @@ const AboutUsPage = () => {
       name: "Полина",
       description:
         "Занималась тестированием через Swagger а также через библиотеку pytest",
-      image_url: "/images/team_lead.jpg",
+      image_url: "/images/qalinka.jpg",
       role: "QA",
       quote: "Привет я полина",
     },
@@ -41,6 +41,21 @@ const AboutUsPage = () => {
           {authors.map((authorCard) => (
             <AuthorCard authorCard={authorCard} />
           ))}
+        </div>
+        <div className={styles.donationText}>
+          <p>Вы можете поддержать нас:</p>
+          <div className={styles.donationButtons}>
+            <a
+              href="https://nowpayments.io/donation?api_key=2a79c155-a17a-4857-8b38-4032612353d3"
+              target="_blank"
+              rel="noreferrer noopener"
+            >
+              <img
+                src="https://nowpayments.io/images/embeds/donation-button-white.svg"
+                alt="Cryptocurrency & Bitcoin donation button by NOWPayments"
+              />
+            </a>
+          </div>
         </div>
       </div>
     </div>

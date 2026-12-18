@@ -27,6 +27,20 @@
   height: auto;
 }
 
+.donationText {
+  margin-top: 3%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: black;
+  font-size: 28px;
+}
+
+.donationText p {
+  text-align: center;
+  font-weight: 600;
+}
+
 .pageTitle {
   font-weight: bold;
 }
