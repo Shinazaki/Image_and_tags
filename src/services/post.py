@@ -132,33 +132,34 @@ class PostService:
         self,
         page: int,
         limit: int,
-        raw_tags: list[str] | None = None,
         search: str | None = None,
         sort: str = "new"
     ) -> PaginatedPostsSchema:
-        normalized_tags: list[str] | None = None
-        if raw_tags is not None:
-            normalized_tags = [
-                tag for tag in normalize_tags(raw_tags) if len(tag) <= MAX_TAG_LENGTH
-            ][:MAX_TAGS_PER_POST]
-            if not normalized_tags:
-                return PaginatedPostsSchema(items=[], total=0)
-
         cleaned_search = search.strip() if search else None
         if cleaned_search == "":
             cleaned_search = None
 
+        tag_tokens: list[str] | None = None
+        if cleaned_search:
+            tag_tokens = [
+                tag for tag in normalize_tags([cleaned_search]) if len(tag) <= MAX_TAG_LENGTH
+            ][:MAX_TAGS_PER_POST]
+
         posts, total = await self.post_repo.get_feed(
             page=page,
             limit=limit,
-            tags=normalized_tags,
             search=cleaned_search,
-            sort=sort
+            tag_tokens=tag_tokens or None,
+            sort=sort,
         )
         return PaginatedPostsSchema(
             items=[self._to_feed_item_schema(post) for post in posts],
             total=total,
         )
+
+    async def get_random_posts(self, limit: int) -> list[PostFeedItemSchema]:
+        posts = await self.post_repo.get_random(limit=limit)
+        return [self._to_feed_item_schema(post) for post in posts]
 
     async def get_post(self, post_id: int) -> PostReadSchema:
         post = await self.post_repo.get_by_id(post_id)
