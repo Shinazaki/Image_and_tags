@@ -51,12 +51,12 @@ def test_post_valid_auth(client):
     response=client.post(
         "/auth/register",
         json={"username": "Aglay1",
-            "name": "Ag",
+            "name": "Agl",
             "surname": "Radik",
             "email": "rct.polinka@bsu.by",
             "password": "23454332"}
     )
-    assert response.status_code==422
+    assert response.status_code==200
 def test_post_duplicate_username(client):
     client.post(
         "/auth/register",
@@ -89,14 +89,14 @@ def test_post_dublicate_email(client):
             "password": "23454332"}
     )
     response=client.post(
-        "/auth.register",
+        "/auth/register",
         json={"username": "Aglay1",
             "name": "Ivan1",
             "surname": "Ivanov1",
             "email": "rct.ivan@bsu.by",
             "password": "234543321"}
     )
-    assert response.status_code==404
+    assert response.status_code==409
 def test_post_dublicate_email_different_register(client):
     client.post(
         "/auth/register",
@@ -111,7 +111,7 @@ def test_post_dublicate_email_different_register(client):
     response= client.post(
         "/auth/register",
         json={
-            "username": "Aglay",
+            "username": "Aglay2",
             "name": "Agl",
             "surname": "Radik",
             "email": "RCT.POLINKA@BSU.BY",
@@ -162,16 +162,3 @@ def test_post_normalized(client, fake_db):
 
     assert user is not None
     assert user.email == "rct.user@bsu.by"
-
-    
-
-    
-    
-    
-    
-
-
-    
-    
-
-                         

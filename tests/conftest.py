@@ -1,3 +1,4 @@
+from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from types import SimpleNamespace
 
@@ -22,6 +23,7 @@ class FakeSession:
 class FakeUserRepo:
     def __init__(self, users: list):
         self.users = users
+        self.session = FakeSession()
 
     async def add_user(self, data, hashed_password: str):
         self.users.append(
@@ -34,6 +36,7 @@ class FakeUserRepo:
                 role="user",
                 password_hash=hashed_password,
                 is_verified=False,
+                avatar_key=None,
             )
         )
 
@@ -55,6 +58,12 @@ class FakeUserRepo:
                 return user
         return None
 
+    async def get_user_by_email(self, email: str):
+        for user in self.users:
+            if user.email == email:
+                return user
+        return None
+
     async def change_verification_status(self, email: str):
         for user in self.users:
             if user.email == email:
@@ -65,10 +74,15 @@ class FakeUserRepo:
     async def update_password(self, user, hashed_password: str):
         user.password_hash = hashed_password
 
+    async def update_avatar(self, user, avatar_key: str | None):
+        user.avatar_key = avatar_key
+        return user
+
 
 class FakeTokenRepo:
-    def __init__(self, tokens: dict):
+    def __init__(self, tokens: dict, resend_locks: set | None = None):
         self.tokens = tokens
+        self.resend_locks = resend_locks if resend_locks is not None else set()
 
     async def save_refresh_token(self, jti: str, user_id: int, ttl_seconds: int):
         self.tokens[jti] = user_id
@@ -78,6 +92,12 @@ class FakeTokenRepo:
 
     async def delete_refresh_token(self, jti: str):
         self.tokens.pop(jti, None)
+
+    async def acquire_resend_lock(self, email: str, ttl_seconds: int = 60):
+        if email in self.resend_locks:
+            return False
+        self.resend_locks.add(email)
+        return True
 
 
 class FakeTagRepo:
@@ -107,10 +127,16 @@ class FakePostRepo:
         self.users = users
         self.session = FakeSession()
 
-    async def create_post(self, user_id: int, name: str, description: str | None, image_key: str, tags: list):
+    async def create_post(
+        self,
+        user_id: int,
+        name: str,
+        description: str | None,
+        image_key: str,
+        tags: list,
+    ):
         for tag in tags:
             tag.usage_count += 1
-
         author = next(u for u in self.users if u.id == user_id)
         post = SimpleNamespace(
             id=len(self.posts) + 1,
@@ -131,17 +157,35 @@ class FakePostRepo:
                 return post
         return None
 
-    async def get_feed(self, page: int, limit: int, tags: list[str] | None = None):
+    async def get_feed(
+        self,
+        page: int,
+        limit: int,
+        search: str | None = None,
+        tag_tokens: list[str] | None = None,
+        sort: str = "new",
+    ):
         items = list(self.posts)
-        if tags:
+        if search or tag_tokens:
             items = [
                 post
                 for post in items
-                if any(tag.name in tags and not tag.is_banned for tag in post.tags)
+                if (search and search.lower() in post.name.lower())
+                or (
+                    tag_tokens
+                    and any(
+                        tag.name in tag_tokens and not tag.is_banned
+                        for tag in post.tags
+                    )
+                )
             ]
-        items.reverse()
+        if sort != "old":
+            items.reverse()
         start = (page - 1) * limit
         return items[start : start + limit], len(items)
+
+    async def get_random(self, limit: int):
+        return list(self.posts)[:limit]
 
     async def delete_post(self, post):
         for tag in post.tags:
@@ -153,8 +197,14 @@ class FakeStorage:
     def __init__(self, files: dict):
         self.files = files
 
-    async def upload_image(self, data: bytes, content_type: str, extension: str):
-        key = f"posts/image_{len(self.files) + 1}{extension}"
+    async def upload_image(
+        self,
+        data: bytes,
+        content_type: str,
+        extension: str,
+        folder: str = "posts",
+    ):
+        key = f"{folder}/image_{len(self.files) + 1}{extension}"
         self.files[key] = data
         return key
 
@@ -170,6 +220,7 @@ def fake_db():
     return {
         "users": [],
         "tokens": {},
+        "resend_locks": set(),
         "tags": [],
         "posts": [],
         "files": {},
@@ -179,22 +230,34 @@ def fake_db():
 
 @pytest.fixture
 def client(fake_db, monkeypatch):
-
     async def fake_send_email(to_email: str, token: str):
         fake_db["sent_emails"].append((to_email, token))
 
+    @asynccontextmanager
+    async def noop_lifespan(_):
+        yield
+
     monkeypatch.setattr("services.auth.send_verification_email", fake_send_email)
 
+    orig_lifespan = app.router.lifespan_context
+    app.router.lifespan_context = noop_lifespan
+
     app.dependency_overrides[UserRepository] = lambda: FakeUserRepo(fake_db["users"])
-    app.dependency_overrides[TokenRepository] = lambda: FakeTokenRepo(fake_db["tokens"])
+    app.dependency_overrides[TokenRepository] = lambda: FakeTokenRepo(
+        fake_db["tokens"], fake_db["resend_locks"]
+    )
     app.dependency_overrides[TagRepository] = lambda: FakeTagRepo(fake_db["tags"])
-    app.dependency_overrides[PostRepository] = lambda: FakePostRepo(fake_db["posts"], fake_db["users"])
+    app.dependency_overrides[PostRepository] = lambda: FakePostRepo(
+        fake_db["posts"], fake_db["users"]
+    )
     app.dependency_overrides[get_storage] = lambda: FakeStorage(fake_db["files"])
 
-    with TestClient(app) as test_client:
-        yield test_client
-
-    app.dependency_overrides.clear()
+    try:
+        with TestClient(app) as test_client:
+            yield test_client
+    finally:
+        app.dependency_overrides.clear()
+        app.router.lifespan_context = orig_lifespan
 
 
 @pytest.fixture
@@ -208,6 +271,7 @@ def verified_user(fake_db):
         role="user",
         password_hash=hashing_password("password123"),
         is_verified=True,
+        avatar_key=None,
     )
     fake_db["users"].append(user)
     return user
@@ -217,4 +281,3 @@ def verified_user(fake_db):
 def user_cookies(verified_user):
     token = create_access_token(verified_user.id, verified_user.role)
     return {"access_token": token}
-
