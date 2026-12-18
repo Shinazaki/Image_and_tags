@@ -19,7 +19,7 @@ cd RAF_image_tags_backend
 
 ### 2. Создайте файл `.env.docker`
 
-Скопируйте шаблон `.env.docker.example` в `.env.docker` и заполните секреты и SMTP-данные:
+Скопируйте шаблон `.env.docker.example` в `.env.docker` и заполните секреты и ключ Resend:
 
 **Linux / macOS:**
 ```bash
@@ -33,7 +33,7 @@ Copy-Item .env.docker.example .env.docker
 
 Что обязательно поменять в `.env.docker`:
 - `SECRET_KEY_EMAIL` и `SECRET_KEY_JWT` — задайте случайные строки длиной **от 32 символов**.
-- `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` — данные вашей почты для отправки писем подтверждения регистрации.
+- `RESEND_API_KEY` и `RESEND_FROM` — API-ключ [Resend](https://resend.com) и адрес отправителя (подтверждённый домен) для отправки писем подтверждения регистрации.
 
 > В `.env.docker` адреса сервисов уже настроены под внутреннюю сеть Docker (`postgres`, `redis`, `minio:9000`), а `MINIO_PUBLIC_URL=http://localhost:9000` — чтобы ссылки на картинки открывались из браузера.
 
@@ -49,5 +49,63 @@ docker compose up -d --build
 - **MinIO Console (веб-интерфейс хранилища):** http://localhost:9001 (`minioadmin` / `minioadmin` по умолчанию)
 - **PostgreSQL:** `localhost:5432` (`project` / `oppai`, БД `images_tag_db`)
 - **Redis:** `localhost:6379`
+
+---
+
+## Локальный запуск (Python 3.13 на ПК + базы в Docker)
+
+Удобно для разработки с автоперезагрузкой (`--reload`).
+
+### 1. Поднимите только базы и хранилище
+
+```bash
+docker compose up -d postgres redis minio
+```
+
+### 2. Создайте виртуальное окружение и установите зависимости
+
+**Windows (PowerShell):**
+```powershell
+py -3.13 -m venv back_end
+back_end\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
+
+**Linux / macOS:**
+```bash
+python3.13 -m venv back_end
+source back_end/bin/activate
+pip install -r requirements.txt
+```
+
+### 3. Создайте файл `.env`
+
+Скопируйте `.env.example` в `.env` (там адреса уже указаны как `localhost`):
+
+**Windows (PowerShell):**
+```powershell
+Copy-Item .env.example .env
+```
+
+**Linux / macOS:**
+```bash
+cp .env.example .env
+```
+
+Заполните в `.env`:
+- `SECRET_KEY_EMAIL` и `SECRET_KEY_JWT` — случайные строки **от 32 символов**.
+- `RESEND_API_KEY` и `RESEND_FROM` — ключ Resend и адрес отправителя.
+
+### 4. Запустите бэкенд
+
+```bash
+cd src
+uvicorn main:app --reload
+```
+
+Таблицы, расширение `pg_trgm` и индексы поиска создадутся автоматически при старте.
+
+- **Swagger UI:** http://127.0.0.1:8000/docs
+- **MinIO Console:** http://localhost:9001 (`minioadmin` / `minioadmin` по умолчанию)
 
 ---
