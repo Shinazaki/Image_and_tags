@@ -3,7 +3,9 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Form, Query, UploadFile
 
 from dependencies.auth import CurrentUserDep
+from schemas.like import PostLikeResponseSchema
 from schemas.post import PaginatedPostsSchema, PostReadSchema
+from services.like import LikeServiceDep
 from services.post import PostServiceDep
 
 router = APIRouter(
@@ -39,14 +41,29 @@ async def get_posts(
     q: Annotated[str | None, Query(max_length=128)] = None,
     sort: Annotated[Literal["new", "old"], Query()] = "new",
 ):
-    return await service.get_feed(page=page, limit=limit, raw_tags=tags, search=q, sort = sort)
+    return await service.get_feed(
+        page=page,
+        limit=limit,
+        raw_tags=tags,
+        search=q,
+        sort=sort,
+    )
 
 
 @router.get("/{post_id}", response_model=PostReadSchema, summary="Get post by ID")
-async def get_post(post_id: int, service: PostServiceDep):
-    return await service.get_post(post_id)
+async def get_post(
+    post_id: int,
+    current_user: CurrentUserDep,
+    service: PostServiceDep,
+):
+    return await service.get_post(post_id, current_user=current_user)
 
 
 @router.delete("/{post_id}", summary="Delete post")
 async def delete_post(post_id: int, current_user: CurrentUserDep, service: PostServiceDep):
     return await service.delete_post(post_id, current_user)
+
+
+@router.post("/{post_id}/like", response_model=PostLikeResponseSchema, summary="Toggle like on post")
+async def toggle_like(post_id: int, current_user: CurrentUserDep, service: LikeServiceDep):
+    return await service.toggle_like(post_id=post_id, current_user=current_user)
