@@ -1,75 +1,164 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getRequestErrorMessage } from "../api/errors";
-import { getPosts, type Post } from "../api/posts";
+import { getPosts, type Post, type PostsSort } from "../api/posts";
 
 const PAGE_SIZE = 24;
+const EMPTY_POSTS: Post[] = [];
 
-export const usePostsFeed = () => {
-  const [posts, setPosts] = useState<Post[]>([]);
-  const [page, setPage] = useState(0);
-  const [pages, setPages] = useState(0);
+export interface UsePostsFeedParams {
+  query?: string;
+  sort?: PostsSort;
+}
+
+interface FeedCriteria {
+  key: string;
+  query: string;
+  sort: PostsSort;
+}
+
+interface FeedState {
+  key: string;
+  posts: Post[];
+  total: number;
+  page: number;
+}
+
+const getFeedKey = (query: string, sort: PostsSort) => `${sort}\u0000${query}`;
+
+export const usePostsFeed = ({
+  query = "",
+  sort = "new",
+}: UsePostsFeedParams = {}) => {
+  const key = getFeedKey(query, sort);
+
+  const [feed, setFeed] = useState<FeedState>(() => ({
+    key,
+    posts: [],
+    total: 0,
+    page: 0,
+  }));
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const isLoadingRef = useRef(false);
+  const requestSeqRef = useRef(0);
+  const abortRef = useRef<AbortController | null>(null);
+  const loadingRef = useRef(false);
 
-  const loadPage = useCallback(async (nextPage: number) => {
-    if (isLoadingRef.current) {
-      return;
-    }
+  const requestPage = useCallback(
+    async (targetPage: number, replace: boolean, criteria: FeedCriteria) => {
+      abortRef.current?.abort();
 
-    isLoadingRef.current = true;
-    setIsLoading(true);
-    setError(null);
+      const controller = new AbortController();
+      abortRef.current = controller;
+      const seq = ++requestSeqRef.current;
 
-    try {
-      const data = await getPosts({ page: nextPage, limit: PAGE_SIZE });
+      loadingRef.current = true;
+      setIsLoading(true);
+      setError(null);
 
-      setPosts((prev) => {
-        if (nextPage === 1) {
-          return data.items;
+      if (replace) {
+        setFeed({
+          key: criteria.key,
+          posts: [],
+          total: 0,
+          page: 0,
+        });
+      }
+
+      try {
+        const data = await getPosts({
+          page: targetPage,
+          limit: PAGE_SIZE,
+          q: criteria.query || undefined,
+          sort: criteria.sort,
+          signal: controller.signal,
+        });
+
+        if (controller.signal.aborted || seq !== requestSeqRef.current) {
+          return;
         }
 
-        const existingIds = new Set(prev.map((post) => post.id));
+        setFeed((prev) => {
+          if (prev.key !== criteria.key) {
+            return prev;
+          }
 
-        return [
-          ...prev,
-          ...data.items.filter((post) => !existingIds.has(post.id)),
-        ];
-      });
+          if (replace) {
+            return {
+              key: criteria.key,
+              posts: data.items,
+              total: data.total,
+              page: targetPage,
+            };
+          }
 
-      setPage(data.page);
-      setPages(data.pages);
-    } catch (err) {
-      setError(getRequestErrorMessage(err));
-    } finally {
-      isLoadingRef.current = false;
-      setIsLoading(false);
-    }
-  }, []);
+          const existingIds = new Set(prev.posts.map((post) => post.id));
+          const newItems = data.items.filter(
+            (post) => !existingIds.has(post.id),
+          );
+
+          return {
+            key: criteria.key,
+            posts: [...prev.posts, ...newItems],
+            total: data.total,
+            page: targetPage,
+          };
+        });
+      } catch (err) {
+        if (controller.signal.aborted || seq !== requestSeqRef.current) {
+          return;
+        }
+
+        setError(getRequestErrorMessage(err));
+      } finally {
+        if (seq === requestSeqRef.current) {
+          loadingRef.current = false;
+          setIsLoading(false);
+        }
+      }
+    },
+    [],
+  );
 
   useEffect(() => {
-    void loadPage(1);
-  }, [loadPage]);
+    void requestPage(1, true, { key, query, sort });
 
-  const hasMore = page < pages;
+    return () => {
+      requestSeqRef.current += 1;
+      abortRef.current?.abort();
+      abortRef.current = null;
+      loadingRef.current = false;
+    };
+  }, [key, query, sort, requestPage]);
+
+  const isCurrent = feed.key === key;
+  const posts = isCurrent ? feed.posts : EMPTY_POSTS;
+  const total = isCurrent ? feed.total : 0;
+  const page = isCurrent ? feed.page : 0;
+  const hasMore = isCurrent && posts.length < total;
 
   const loadMore = useCallback(() => {
-    if (!hasMore) {
+    if (loadingRef.current || !isCurrent || posts.length >= total) {
       return;
     }
 
-    void loadPage(page + 1);
-  }, [hasMore, page, loadPage]);
+    void requestPage(page + 1, false, { key, query, sort });
+  }, [isCurrent, key, page, posts.length, query, requestPage, sort, total]);
 
   const retry = useCallback(() => {
-    void loadPage(page === 0 ? 1 : page + 1);
-  }, [page, loadPage]);
+    if (loadingRef.current) {
+      return;
+    }
+
+    const targetPage = page === 0 ? 1 : page + 1;
+    void requestPage(targetPage, page === 0, { key, query, sort });
+  }, [key, page, query, requestPage, sort]);
 
   return {
     posts,
-    isLoading,
-    error,
+    total,
+    isLoading: !isCurrent || isLoading,
+    error: isCurrent ? error : null,
     hasMore,
     loadMore,
     retry,

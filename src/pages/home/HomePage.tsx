@@ -1,17 +1,43 @@
 import styles from "./HomePage.module.css";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../auth/AuthContext";
 import { PostCard } from "../../components/common/post-card/PostCard";
 import { usePostsFeed } from "../../hooks/usePostsFeed";
-import { useEffect, useRef } from "react";
+import type { PostsSort } from "../../api/posts";
+import { useEffect, useRef, type ChangeEvent } from "react";
 
 const SKELETON_COUNT = 9;
 
 export const HomePage = () => {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { user } = useAuth();
-  const { posts, isLoading, error, hasMore, loadMore, retry } = usePostsFeed();
   const mascotRef = useRef<HTMLImageElement>(null);
+
+  const query = (searchParams.get("q") ?? "").trim().slice(0, 128);
+  const sort: PostsSort = searchParams.get("sort") === "old" ? "old" : "new";
+
+  const { posts, total, isLoading, error, hasMore, loadMore, retry } =
+    usePostsFeed({ query, sort });
+
+  const handleSortChange = (event: ChangeEvent<HTMLSelectElement>) => {
+    const nextSort: PostsSort = event.target.value === "old" ? "old" : "new";
+    const nextParams = new URLSearchParams(searchParams);
+
+    if (nextSort === "old") {
+      nextParams.set("sort", "old");
+    } else {
+      nextParams.delete("sort");
+    }
+
+    setSearchParams(nextParams);
+  };
+
+  const handleClearSearch = () => {
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.delete("q");
+    setSearchParams(nextParams);
+  };
 
   useEffect(() => {
     const mascot = mascotRef.current;
@@ -74,6 +100,13 @@ export const HomePage = () => {
               <span>Добавить пост</span>
             </button>
           ) : null}
+          <label className={styles.sort_control}>
+            <span>Сортировка</span>
+            <select value={sort} onChange={handleSortChange}>
+              <option value="new">Сначала новые</option>
+              <option value="old">Сначала старые</option>
+            </select>
+          </label>
         </div>
 
         <div className={styles.posts_grid}>
