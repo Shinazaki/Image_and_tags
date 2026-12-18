@@ -10,6 +10,12 @@ export interface User {
   role: string;
 }
 
+export interface CurrentUser {
+  id: number;
+  username: string;
+  role: string;
+}
+
 export interface LoginPayload {
   username: string;
   password: string;
@@ -35,6 +41,11 @@ export const loginUser = async (data: LoginPayload): Promise<User> => {
 
 export const logoutUser = async (): Promise<User> => {
   const response = await apiClient.post<User>("/auth/logout");
+  return response.data;
+};
+
+export const getCurrentUser = async (): Promise<CurrentUser> => {
+  const response = await apiClient.get<CurrentUser>("/auth/me");
   return response.data;
 };
 

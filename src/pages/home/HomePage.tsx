@@ -33,12 +33,6 @@ export const HomePage = () => {
     setSearchParams(nextParams);
   };
 
-  const handleClearSearch = () => {
-    const nextParams = new URLSearchParams(searchParams);
-    nextParams.delete("q");
-    setSearchParams(nextParams);
-  };
-
   useEffect(() => {
     const mascot = mascotRef.current;
     const footer = document.querySelector("footer");

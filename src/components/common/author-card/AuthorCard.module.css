@@ -1,5 +1,4 @@
 .author_card {
-  height: auto;
   display: flex;
   flex-direction: column;
 }
@@ -7,10 +6,10 @@
 .image_placeholder {
   background-color: #d9d9d9;
   width: 100%;
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 3 / 4;
   border-radius: 12px;
-  height: 100%;
   overflow: hidden;
+  flex-shrink: 0;
 }
 
 .image_placeholder img {
@@ -18,8 +17,6 @@
   height: 100%;
   object-fit: cover;
   display: block;
-  border-radius: 12px;
-  transition: transform 0.3s ease;
 }
 
 .image_placeholder img:hover {

@@ -9,7 +9,7 @@ const AboutUsPage = () => {
     {
       name: "Дмитрий",
       description: "Разработал Backend часть, а также дизайн",
-      image_url: "/images/backend_dev.png",
+      image_url: "/images/backend_dev.jpg",
       role: "Backend, Design",
       quote: "Пупупу",
     },
@@ -25,7 +25,7 @@ const AboutUsPage = () => {
       name: "Полина",
       description:
         "Занималась тестированием через Swagger а также через библиотеку pytest",
-      image_url: "/images/rook_question.png",
+      image_url: "/images/team_lead.jpg",
       role: "QA",
       quote: "Привет я полина",
     },
@@ -35,8 +35,7 @@ const AboutUsPage = () => {
       <div className={styles.content_wrapper}>
         <h1 className={styles.pageTitle}>Наша команда</h1>
         <p className={styles.pageDescription}>
-          В нашей команде работали самые профессиональные разработчики с 5+
-          годами разработки в продакшене
+          В нашей команде работали самые профессиональные разработчики
         </p>
         <div className={styles.authorsGrid}>
           {authors.map((authorCard) => (

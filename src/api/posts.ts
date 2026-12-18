@@ -10,6 +10,7 @@ export interface Tag {
 export interface PostAuthor {
   id: number;
   username: string;
+  avatar_url: string;
 }
 
 export interface Post {
@@ -81,4 +82,8 @@ export const getPosts = async ({
 export const getPostById = async (id: number): Promise<Post> => {
   const response = await apiClient.get<Post>(`/posts/${id}`);
   return response.data;
+};
+
+export const deletePost = async (id: number): Promise<void> => {
+  await apiClient.delete(`/posts/${id}`);
 };
