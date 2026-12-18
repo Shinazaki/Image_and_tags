@@ -9,7 +9,7 @@ const AboutUsPage = () => {
     {
       name: "Дмитрий",
       description: "Разработал Backend часть, а также дизайн",
-      image_url: "/images/rook_question.png",
+      image_url: "/images/backend_dev.png",
       role: "Backend, Design",
       quote: "Пупупу",
     },

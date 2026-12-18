@@ -29,18 +29,19 @@ export interface CreatePostPayload {
   image: File;
 }
 
+export type PostsSort = "new" | "old";
+
 export interface GetPostsParams {
   page?: number;
   limit?: number;
+  q?: string;
+  sort?: PostsSort;
   signal?: AbortSignal;
 }
 
 export interface PaginatedPosts {
   items: Post[];
   total: number;
-  page: number;
-  limit: number;
-  pages: number;
 }
 
 export const createPost = async (data: CreatePostPayload): Promise<Post> => {
@@ -61,9 +62,18 @@ export const createPost = async (data: CreatePostPayload): Promise<Post> => {
 export const getPosts = async ({
   page = 1,
   limit = 9,
+  q,
+  sort,
+  signal,
 }: GetPostsParams): Promise<PaginatedPosts> => {
   const response = await apiClient.get<PaginatedPosts>("/posts", {
-    params: { page, limit },
+    params: {
+      page,
+      limit,
+      ...(q ? { q } : {}),
+      ...(sort ? { sort } : {}),
+    },
+    signal,
   });
   return response.data;
 };
