@@ -12,7 +12,7 @@ export interface PostAuthor {
   username: string;
   name: string;
   surname: string;
-  avatar_url: string;
+  avatar_url?: string | null;
 }
 
 export interface Post {

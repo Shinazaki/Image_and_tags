@@ -23,15 +23,27 @@
 .post_button {
   display: inline-flex;
   align-items: center;
-  padding: 10px 20px;
-  background-color: #3aa7a3;
-  border: none;
+  justify-content: center;
+  min-height: 38px;
+  padding: 8px 20px;
+  border: 2px solid #3aa7a3;
   border-radius: 999px;
-  color: #ffffff;
+  background-color: #ffffff;
+  color: #3aa7a3;
   font-family: inherit;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
   cursor: pointer;
+  transition: background-color 0.2s ease,
+  box-shadow 0.2s ease;
+}
+
+.post_button:hover {
+  background-color: #f4fbfa;
+}
+
+.post_button:focus-visible {
+  box-shadow: 0 0 0 3px rgba(58, 167, 163, 0.2);
 }
 
 .sort_control {
@@ -39,7 +51,7 @@
   align-items: center;
   gap: 10px;
   margin-left: auto;
-  color: #6b6375;
+  color: #3aa7a3;
   font-size: 15px;
   font-weight: 600;
 }
@@ -109,11 +121,12 @@
   }
 
   .post_button {
-    padding: 5px 15px 10px 15px;
+    width: 100%;
+    padding: 10px 16px;
   }
 
   .post_button span {
-    font-size: 24px;
+    font-size: 16px;
   }
 
   .sort_control {
@@ -123,12 +136,12 @@
   }
 
   .sort_control span {
-    padding-bottom: 5px;
-    font-size: 1.6rem;
+    padding-bottom: 0;
+    font-size: 16px;
   }
 
   .sort_control select {
-    padding: 0 12px;
+    padding: 6px 14px;
   }
 
   .posts_grid {

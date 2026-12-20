@@ -8,8 +8,10 @@ import {setTagBan} from "../../api/tags";
 import styles from "./PostDetailPage.module.css";
 import {CurrentUser} from "../../api/auth.ts";
 import {getCurrentUser} from "../../api/profile.ts";
+import NotFoundPage from "../not-found/NotFoundPage";
 
 const SIDEBAR_CARD_COUNT = 8;
+const DEFAULT_AVATAR = "/images/rook_left.png";
 
 const formatDate = (value: string): string =>
   new Intl.DateTimeFormat("ru-RU", {
@@ -39,7 +41,7 @@ export const PostDetailPage = () => {
   const navigate = useNavigate();
   const {user} = useAuth();
 
-  const {post, isLoading, error, retry} = usePost(postId);
+  const {post, isLoading, isNotFound, error, retry} = usePost(postId);
 
   const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -88,7 +90,7 @@ export const PostDetailPage = () => {
 
   if (isLoading) return <StateView text="Загрузка..."/>;
   if (error) return <StateView error={error} onRetry={retry}/>;
-  if (!post) return <StateView text="Пост не найден"/>;
+  if (isNotFound || !post) return <NotFoundPage/>;
 
   const isAdmin = currentUser?.role === "admin";
   const canDeletePost = isAdmin || currentUser?.id === post.author.id;
@@ -144,8 +146,13 @@ export const PostDetailPage = () => {
               <div className={styles.author}>
                 <img
                   className={styles.author_avatar}
-                  src={post.author.avatar_url}
+                  src={post.author.avatar_url?.trim() || DEFAULT_AVATAR}
                   alt="avatar"
+                  onError={(e) => {
+                    if (!e.currentTarget.src.endsWith(DEFAULT_AVATAR)) {
+                      e.currentTarget.src = DEFAULT_AVATAR;
+                    }
+                  }}
                 />
                 <div className={styles.authorInfo}>
                   <span className={styles.authorUsername}>@{post.author.username}</span>
