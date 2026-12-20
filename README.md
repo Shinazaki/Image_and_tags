@@ -109,3 +109,32 @@ uvicorn main:app --reload
 - **MinIO Console:** http://localhost:9001 (`minioadmin` / `minioadmin` по умолчанию)
 
 ---
+
+## Запуск тестов
+
+Тесты написаны на `pytest` и работают с фейковыми репозиториями и хранилищем из `tests/conftest.py`, поэтому **поднимать PostgreSQL, Redis и MinIO не нужно**. Путь к `src` уже настроен в `pytest.ini`.
+
+Из корня репозитория (с активированным виртуальным окружением):
+
+**Запустить все тесты:**
+```bash
+pytest -v
+```
+
+**Windows (PowerShell) без активации окружения:**
+```powershell
+back_end\Scripts\pytest.exe -v
+```
+
+**Запустить один файл с тестами:**
+```bash
+pytest tests/test_auth.py -v
+pytest tests/test_post_auth.py -v
+pytest tests/test_get_auth.py -v
+pytest tests/test_posts.py -v
+```
+
+**Запустить конкретный тест:**
+```bash
+pytest tests/test_post_auth.py -k test_update_profile -v
+```
