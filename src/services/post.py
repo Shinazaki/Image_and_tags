@@ -25,8 +25,8 @@ def normalize_tags(raw_tags: list[str]) -> list[str]:
     result: list[str] = []
     seen: set[str] = set()
     for entry in raw_tags:
-        for part in re.split(r"[,\s]+", entry):
-            cleaned = part.strip().lstrip("#").lower()
+        for part in entry.split(","):
+            cleaned = re.sub(r"\s+", " ", part.strip().lstrip("#").strip()).lower()
             if cleaned and cleaned not in seen:
                 seen.add(cleaned)
                 result.append(cleaned)
