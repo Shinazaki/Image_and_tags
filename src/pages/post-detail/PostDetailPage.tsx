@@ -171,21 +171,24 @@ export const PostDetailPage = () => {
               {visibleTags.length > 0 && (
                 <div className={styles.tags}>
                   {visibleTags.map((tag) => (
-                    <span key={tag.id} className={styles.tag}>
+                    <Link to={"/?q=" + tag.name}>
+                      <span key={tag.id} className={styles.tag}>
                       #{tag.name}
-                      {isAdmin && (
-                        <button
-                          type="button"
-                          className={styles.ban_button}
-                          title={`Забанить тег #${tag.name}`}
-                          aria-label={`Забанить тег #${tag.name}`}
-                          disabled={banningTagId !== null}
-                          onClick={() => void handleBanTag(tag.id, tag.name)}
-                        >
-                          ×
-                        </button>
-                      )}
+                        {isAdmin && (
+                          <button
+                            type="button"
+                            className={styles.ban_button}
+                            title={`Забанить тег #${tag.name}`}
+                            aria-label={`Забанить тег #${tag.name}`}
+                            disabled={banningTagId !== null}
+                            onClick={() => void handleBanTag(tag.id, tag.name)}
+                          >
+                            ×
+                          </button>
+                        )}
                     </span>
+                    </Link>
+
                   ))}
                 </div>
               )}
