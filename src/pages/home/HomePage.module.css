@@ -56,9 +56,8 @@
   font-weight: 700;
   cursor: pointer;
   outline: none;
-  transition:
-    background-color 0.2s ease,
-    box-shadow 0.2s ease;
+  transition: background-color 0.2s ease,
+  box-shadow 0.2s ease;
 }
 
 .sort_control select:hover {
@@ -107,6 +106,29 @@
 @media (max-width: 900px) {
   .content_wrapper {
     max-width: 92%;
+  }
+
+  .post_button {
+    padding: 5px 15px 10px 15px;
+  }
+
+  .post_button span {
+    font-size: 24px;
+  }
+
+  .sort_control {
+    margin: 0;
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .sort_control span {
+    padding-bottom: 5px;
+    font-size: 1.6rem;
+  }
+
+  .sort_control select {
+    padding: 0 12px;
   }
 
   .posts_grid {

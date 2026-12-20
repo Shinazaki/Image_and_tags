@@ -1,24 +1,24 @@
 import styles from "./HomePage.module.css";
-import { useNavigate, useSearchParams } from "react-router-dom";
-import { useAuth } from "../../auth/AuthContext";
-import { PostCard } from "../../components/common/post-card/PostCard";
-import { usePostsFeed } from "../../hooks/usePostsFeed";
-import type { PostsSort } from "../../api/posts";
-import { useEffect, useRef, type ChangeEvent } from "react";
+import {useNavigate, useSearchParams} from "react-router-dom";
+import {useAuth} from "../../auth/AuthContext";
+import {PostCard} from "../../components/common/post-card/PostCard";
+import {usePostsFeed} from "../../hooks/usePostsFeed";
+import type {PostsSort} from "../../api/posts";
+import {useEffect, useRef, type ChangeEvent} from "react";
 
 const SKELETON_COUNT = 9;
 
 export const HomePage = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { user } = useAuth();
+  const {user} = useAuth();
   const mascotRef = useRef<HTMLImageElement>(null);
 
   const query = (searchParams.get("q") ?? "").trim().slice(0, 128);
   const sort: PostsSort = searchParams.get("sort") === "old" ? "old" : "new";
 
-  const { posts, total, isLoading, error, hasMore, loadMore, retry } =
-    usePostsFeed({ query, sort });
+  const {posts, total, isLoading, error, hasMore, loadMore, retry} =
+    usePostsFeed({query, sort});
 
   const handleSortChange = (event: ChangeEvent<HTMLSelectElement>) => {
     const nextSort: PostsSort = event.target.value === "old" ? "old" : "new";
@@ -56,7 +56,7 @@ export const HomePage = () => {
     };
 
     scheduleUpdate();
-    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("scroll", scheduleUpdate, {passive: true});
     window.addEventListener("resize", scheduleUpdate);
 
     const observer = new ResizeObserver(scheduleUpdate);
@@ -95,7 +95,7 @@ export const HomePage = () => {
             </button>
           ) : null}
           <label className={styles.sort_control}>
-            <span>Сортировка</span>
+            <span>Сортировка:</span>
             <select value={sort} onChange={handleSortChange}>
               <option value="new">Сначала новые</option>
               <option value="old">Сначала старые</option>
@@ -105,10 +105,10 @@ export const HomePage = () => {
 
         <div className={styles.posts_grid}>
           {isInitialLoading
-            ? Array.from({ length: SKELETON_COUNT }, (_, index) => (
-                <div key={index} className={styles.skeleton_card} />
-              ))
-            : posts.map((post) => <PostCard key={post.id} post={post} />)}
+            ? Array.from({length: SKELETON_COUNT}, (_, index) => (
+              <div key={index} className={styles.skeleton_card}/>
+            ))
+            : posts.map((post) => <PostCard key={post.id} post={post}/>)}
         </div>
 
         {showLoadMore && (
