@@ -25,7 +25,7 @@
   display: flex;
   align-items: center;
   gap: 20px;
-  padding: 20px 24px;
+  padding: 18px 22px;
   margin-bottom: 20px;
   background-color: #f9f7f8;
   border-radius: 20px;
@@ -43,14 +43,13 @@
 .profile_meta {
   display: flex;
   flex-direction: column;
-  gap: 4px;
   min-width: 0;
 }
 
 .username {
   margin: 0;
   font-size: 28px;
-  line-height: 1.2;
+  line-height: 1;
   font-weight: 700;
   color: #08060d;
   overflow-wrap: anywhere;
@@ -60,11 +59,10 @@
   margin: 0;
   font-size: 18px;
   color: #444;
-  overflow-wrap: anywhere;
 }
 
 .posts_count {
-  margin: 4px 0 0;
+  margin-top: 0.3rem;
   font-size: 15px;
   font-weight: 600;
   color: #3aa7a3;
