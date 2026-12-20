@@ -68,6 +68,18 @@
   flex-wrap: wrap;
 }
 
+.authorLink {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 10px;
+  text-decoration: none;
+  color: inherit;
+}
+
+.authorLink:hover .authorUsername {
+  color: #3aa7a3;
+}
+
 .date {
   margin-left: auto;
   font-size: 0.75rem;

@@ -144,22 +144,24 @@ export const PostDetailPage = () => {
 
             <div className={styles.info}>
               <div className={styles.author}>
-                <img
-                  className={styles.author_avatar}
-                  src={post.author.avatar_url?.trim() || DEFAULT_AVATAR}
-                  alt="avatar"
-                  onError={(e) => {
-                    if (!e.currentTarget.src.endsWith(DEFAULT_AVATAR)) {
-                      e.currentTarget.src = DEFAULT_AVATAR;
-                    }
-                  }}
-                />
-                <div className={styles.authorInfo}>
-                  <span className={styles.authorUsername}>@{post.author.username}</span>
-                  <span className={styles.authorName}>
-                    {post.author.name} {post.author.surname}
-                  </span>
-                </div>
+                <Link to={`/user/${post.author.username}`} className={styles.authorLink}>
+                  <img
+                    className={styles.author_avatar}
+                    src={post.author.avatar_url?.trim() || DEFAULT_AVATAR}
+                    alt="avatar"
+                    onError={(e) => {
+                      if (!e.currentTarget.src.endsWith(DEFAULT_AVATAR)) {
+                        e.currentTarget.src = DEFAULT_AVATAR;
+                      }
+                    }}
+                  />
+                  <div className={styles.authorInfo}>
+                    <span className={styles.authorUsername}>@{post.author.username}</span>
+                    <span className={styles.authorName}>
+                      {post.author.name} {post.author.surname}
+                    </span>
+                  </div>
+                </Link>
                 <span className={styles.date}>{formatDate(post.created_at)}</span>
               </div>
 

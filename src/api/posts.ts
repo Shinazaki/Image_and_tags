@@ -47,6 +47,20 @@ export interface PaginatedPosts {
   total: number;
 }
 
+export interface UserPostsResponse {
+  user: PostAuthor;
+  items: Post[];
+  total: number;
+}
+
+export interface GetUserPostsParams {
+  username: string;
+  page?: number;
+  limit?: number;
+  sort?: PostsSort;
+  signal?: AbortSignal;
+}
+
 export const createPost = async (data: CreatePostPayload): Promise<Post> => {
   const formData = new FormData();
   formData.append("name", data.name);
@@ -96,6 +110,27 @@ export const getRandomPosts = async ({
 
 export const getPostById = async (id: number): Promise<Post> => {
   const response = await apiClient.get<Post>(`/posts/${id}`);
+  return response.data;
+};
+
+export const getUserPosts = async ({
+  username,
+  page = 1,
+  limit = 24,
+  sort,
+  signal,
+}: GetUserPostsParams): Promise<UserPostsResponse> => {
+  const response = await apiClient.get<UserPostsResponse>(
+    `/posts/user/${encodeURIComponent(username)}`,
+    {
+      params: {
+        page,
+        limit,
+        ...(sort ? { sort } : {}),
+      },
+      signal,
+    },
+  );
   return response.data;
 };
 

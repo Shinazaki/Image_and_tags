@@ -11,6 +11,7 @@ import {AuthProvider} from "./auth/AuthContext";
 import {Footer} from "./components/layout/footer/Footer";
 import AboutUsPage from "./pages/about-us/AboutUsPage";
 import {AccountPage} from "./pages/account/AccountPage.tsx";
+import {UserPostsPage} from "./pages/user-posts/UserPostsPage";
 
 function App() {
   return (
@@ -26,6 +27,7 @@ function App() {
             <Route path="/about_us" element={<AboutUsPage/>}/>
             <Route path="/create_post" element={<CreatePostPage/>}/>
             <Route path="/post/:id" element={<PostDetailPage/>}/>
+            <Route path="/user/:username" element={<UserPostsPage/>}/>
             <Route path="*" element={<NotFoundPage/>}/>
           </Routes>
           <Footer/>

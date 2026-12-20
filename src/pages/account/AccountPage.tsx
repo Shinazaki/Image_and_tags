@@ -4,7 +4,7 @@ import {
   useState,
   type ChangeEvent, FormEvent,
 } from "react";
-import {useNavigate} from "react-router-dom";
+import {Link, useNavigate} from "react-router-dom";
 import styles from "./AccountPage.module.css";
 import {useAuth} from "../../auth/AuthContext.tsx";
 import {changePassword, type CurrentUser} from "../../api/auth.ts";
@@ -277,6 +277,9 @@ export const AccountPage = () => {
           </button>}
 
           <span className={styles.username}>@{username}</span>
+          <Link to={`/user/${username}`} className={styles.myPostsLink}>
+            Мои посты
+          </Link>
           <div className={styles.avatarMessage}>
             {avatarError && (
               <p className={styles.avatarMessageError}>{avatarError}</p>

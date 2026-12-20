@@ -1,0 +1,270 @@
+.user_posts_page {
+  width: 100%;
+  min-height: calc(100vh - 120px);
+  padding: 24px 0 60px 0;
+}
+
+.content_wrapper {
+  width: 100%;
+  max-width: 70%;
+  margin: 0 auto;
+  text-align: left;
+}
+
+.back_link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 16px;
+  text-decoration: none;
+  color: #1b7f7a;
+  font-weight: 500;
+}
+
+.profile_header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 20px 24px;
+  margin-bottom: 20px;
+  background-color: #f9f7f8;
+  border-radius: 20px;
+}
+
+.avatar {
+  width: 88px;
+  height: 88px;
+  border-radius: 999px;
+  object-fit: cover;
+  flex-shrink: 0;
+  background-color: #e3e3e3;
+}
+
+.profile_meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.username {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: 700;
+  color: #08060d;
+  overflow-wrap: anywhere;
+}
+
+.full_name {
+  margin: 0;
+  font-size: 18px;
+  color: #444;
+  overflow-wrap: anywhere;
+}
+
+.posts_count {
+  margin: 4px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #3aa7a3;
+}
+
+.profile_skeleton {
+  height: 128px;
+  margin-bottom: 20px;
+  border-radius: 20px;
+  background: linear-gradient(90deg, #e3e3e3 25%, #f2f2f2 50%, #e3e3e3 75%);
+  background-size: 200% 100%;
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
+
+.controls_bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.post_button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 8px 20px;
+  border: 2px solid #3aa7a3;
+  border-radius: 999px;
+  background-color: #ffffff;
+  color: #3aa7a3;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.post_button:hover {
+  background-color: #f4fbfa;
+}
+
+.post_button:focus-visible {
+  box-shadow: 0 0 0 3px rgba(58, 167, 163, 0.2);
+}
+
+.sort_control {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+  color: #3aa7a3;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.sort_control select {
+  min-height: 38px;
+  padding: 8px 14px;
+  border: 2px solid #3aa7a3;
+  border-radius: 999px;
+  background-color: #ffffff;
+  color: #3aa7a3;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  outline: none;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sort_control select:hover {
+  background-color: #f4fbfa;
+}
+
+.sort_control select:focus-visible {
+  box-shadow: 0 0 0 3px rgba(58, 167, 163, 0.2);
+}
+
+.posts_grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 24px;
+}
+
+.posts_grid > * {
+  flex: 0 1 calc((100% - 48px) / 3);
+  min-width: 0;
+}
+
+.skeleton_card {
+  aspect-ratio: 1 / 1.08;
+  background: linear-gradient(90deg, #e3e3e3 25%, #f2f2f2 50%, #e3e3e3 75%);
+  background-size: 200% 100%;
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes skeleton-pulse {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.load_more_wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 24px;
+}
+
+.load_more_button,
+.retry_button {
+  padding: 10px 24px;
+  background-color: #3aa7a3;
+  border: none;
+  border-radius: 999px;
+  color: #ffffff;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.load_more_button:disabled,
+.retry_button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.retry_button {
+  margin-top: 12px;
+}
+
+.state_block {
+  margin: 24px auto 0;
+  color: #6b6375;
+  font-size: 18px;
+  text-align: center;
+}
+
+.state_block p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.end_message {
+  margin: 20px 0 0;
+  color: #6b6375;
+  font-size: 16px;
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .content_wrapper {
+    max-width: 92%;
+  }
+
+  .profile_header {
+    padding: 16px;
+    gap: 14px;
+  }
+
+  .avatar {
+    width: 68px;
+    height: 68px;
+  }
+
+  .username {
+    font-size: 22px;
+  }
+
+  .full_name {
+    font-size: 16px;
+  }
+
+  .post_button {
+    width: 100%;
+    padding: 10px 16px;
+  }
+
+  .sort_control {
+    margin: 0;
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .sort_control select {
+    padding: 6px 14px;
+  }
+
+  .posts_grid {
+    gap: 12px;
+  }
+
+  .posts_grid > * {
+    flex: 0 1 calc((100% - 24px) / 2);
+  }
+}
