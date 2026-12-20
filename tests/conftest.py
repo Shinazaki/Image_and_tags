@@ -196,6 +196,19 @@ class FakePostRepo:
         start = (page - 1) * limit
         return items[start : start + limit], len(items)
 
+    async def get_by_user_id(
+        self,
+        user_id: int,
+        page: int,
+        limit: int,
+        sort: str = "new",
+    ):
+        items = [post for post in self.posts if post.user_id == user_id]
+        if sort != "old":
+            items.reverse()
+        start = (page - 1) * limit
+        return items[start : start + limit], len(items)
+
     async def get_random(self, limit: int):
         return list(self.posts)[:limit]
 

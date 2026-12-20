@@ -40,3 +40,9 @@ class PostFeedItemSchema(BaseModel):
 class PaginatedPostsSchema(BaseModel):
     items: list[PostFeedItemSchema]
     total: int
+
+
+class UserPostsSchema(BaseModel):
+    user: PostDetailAuthorSchema
+    items: list[PostFeedItemSchema]
+    total: int

@@ -98,6 +98,33 @@ class PostRepository(BaseRepository):
         items = list(await self.session.scalars(items_query))
         return items, total or 0
 
+    async def get_by_user_id(
+        self,
+        user_id: int,
+        page: int,
+        limit: int,
+        sort: str = "new",
+    ) -> tuple[list[Post], int]:
+        count_query = select(func.count(Post.id)).where(Post.user_id == user_id)
+        total = await self.session.scalar(count_query)
+
+        order_by_map = {
+            "new": (Post.created_at.desc(), Post.id.desc()),
+            "old": (Post.created_at.asc(), Post.id.asc()),
+        }
+        order_columns = order_by_map.get(sort, order_by_map["new"])
+
+        items_query = (
+            select(Post)
+            .options(selectinload(Post.tags), selectinload(Post.author))
+            .where(Post.user_id == user_id)
+            .order_by(*order_columns)
+            .offset((page - 1) * limit)
+            .limit(limit)
+        )
+        items = list(await self.session.scalars(items_query))
+        return items, total or 0
+
     async def get_random(self, limit: int) -> list[Post]:
         query = (
             select(Post)

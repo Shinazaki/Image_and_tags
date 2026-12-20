@@ -7,12 +7,14 @@ from database.minio import StorageDep
 from models.models import Post, User
 from repositories.post import PostRepoDep
 from repositories.tag import TagRepoDep
+from repositories.user import UserRepoDep
 from schemas.post import (
     PaginatedPostsSchema,
     PostAuthorSchema,
     PostDetailAuthorSchema,
     PostFeedItemSchema,
     PostReadSchema,
+    UserPostsSchema,
 )
 from schemas.tag import TagShortSchema
 from utils.image import MAX_POST_IMAGE_SIZE, read_and_validate_image
@@ -34,9 +36,16 @@ def normalize_tags(raw_tags: list[str]) -> list[str]:
 
 
 class PostService:
-    def __init__(self, post_repo: PostRepoDep, tag_repo: TagRepoDep, storage: StorageDep):
+    def __init__(
+        self,
+        post_repo: PostRepoDep,
+        tag_repo: TagRepoDep,
+        user_repo: UserRepoDep,
+        storage: StorageDep,
+    ):
         self.post_repo = post_repo
         self.tag_repo = tag_repo
+        self.user_repo = user_repo
         self.storage = storage
 
     def _to_read_schema(self, post: Post) -> PostReadSchema:
@@ -155,6 +164,36 @@ class PostService:
             sort=sort,
         )
         return PaginatedPostsSchema(
+            items=[self._to_feed_item_schema(post) for post in posts],
+            total=total,
+        )
+
+    async def get_user_posts(
+        self,
+        username: str,
+        page: int,
+        limit: int,
+        sort: str = "new",
+    ) -> UserPostsSchema:
+        user = await self.user_repo.get_user(username)
+        if not user:
+            raise HTTPException(status_code=404, detail="User not found")
+
+        posts, total = await self.post_repo.get_by_user_id(
+            user_id=user.id,
+            page=page,
+            limit=limit,
+            sort=sort,
+        )
+        avatar_url = self.storage.get_image_url(user.avatar_key) if user.avatar_key else None
+        return UserPostsSchema(
+            user=PostDetailAuthorSchema(
+                id=user.id,
+                username=user.username,
+                name=user.name,
+                surname=user.surname,
+                avatar_url=avatar_url,
+            ),
             items=[self._to_feed_item_schema(post) for post in posts],
             total=total,
         )

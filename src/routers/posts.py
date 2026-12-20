@@ -3,7 +3,7 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Form, Query, UploadFile
 
 from dependencies.auth import CurrentUserDep
-from schemas.post import PaginatedPostsSchema, PostFeedItemSchema, PostReadSchema
+from schemas.post import PaginatedPostsSchema, PostFeedItemSchema, PostReadSchema, UserPostsSchema
 from services.post import PostServiceDep
 
 router = APIRouter(
@@ -47,6 +47,22 @@ async def get_random_posts(
     limit: Annotated[int, Query(ge=1, le=100)] = 10,
 ):
     return await service.get_random_posts(limit=limit)
+
+
+@router.get("/user/{username}", response_model=UserPostsSchema, summary="Get posts by username")
+async def get_user_posts(
+    username: str,
+    service: PostServiceDep,
+    page: Annotated[int, Query(ge=1)] = 1,
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    sort: Annotated[Literal["new", "old"], Query()] = "new",
+):
+    return await service.get_user_posts(
+        username=username,
+        page=page,
+        limit=limit,
+        sort=sort,
+    )
 
 
 @router.get("/{post_id}", response_model=PostReadSchema, summary="Get post by ID")
