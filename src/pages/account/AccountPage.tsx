@@ -248,13 +248,14 @@ export const AccountPage = () => {
           </label>
 
           <span className={styles.username}>@{username}</span>
-
-          {avatarError && (
-            <p className={styles.avatarMessageError}>{avatarError}</p>
-          )}
-          {successAvatar && (
-            <p className={styles.avatarMessageSuccess}>{successAvatar}</p>
-          )}
+          <div className={styles.avatarMessage}>
+            {avatarError && (
+              <p className={styles.avatarMessageError}>{avatarError}</p>
+            )}
+            {successAvatar && (
+              <p className={styles.avatarMessageSuccess}>{successAvatar}</p>
+            )}
+          </div>
         </div>
 
         <section className={styles.formArea}>

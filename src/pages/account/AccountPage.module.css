@@ -74,8 +74,9 @@
 }
 
 .avatarMessage {
-  font-size: 14px;
+  font-size: 18px;
   font-weight: 700;
+  margin: 0.4rem 0;
 }
 
 .avatarMessageError {
@@ -193,4 +194,35 @@
 
 .button:hover {
   filter: brightness(0.95);
+}
+
+@media (max-width: 900px) {
+  .contentWrapper {
+    max-width: 92%;
+    gap: 1rem;
+    flex-direction: column;
+  }
+
+  .info {
+    justify-content: center;
+    width: 66%;
+    margin: auto;
+  }
+
+  .formArea {
+    width: 100%;
+  }
+
+  .infoForm, .passwordForm {
+    width: 100%;
+  }
+
+  .button, span, .field input {
+    font-size: 28px;
+  }
+
+  .button {
+    width: 50%;
+    font-size: 1.8rem;
+  }
 }

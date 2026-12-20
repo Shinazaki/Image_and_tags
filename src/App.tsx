@@ -10,7 +10,7 @@ import {PostDetailPage} from "./pages/post-detail/PostDetailPage";
 import {AuthProvider} from "./auth/AuthContext";
 import {Footer} from "./components/layout/footer/Footer";
 import AboutUsPage from "./pages/about-us/AboutUsPage";
-import {AccountPage} from "./pages/account-page/AccountPage.tsx";
+import {AccountPage} from "./pages/account/AccountPage.tsx";
 
 function App() {
   return (
