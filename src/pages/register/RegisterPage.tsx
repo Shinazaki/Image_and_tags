@@ -84,7 +84,7 @@ const RegisterPage = () => {
             placeholder="Введите Имя"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            minLength={3}
+            minLength={2}
             maxLength={32}
             autoComplete="given-name"
             required
