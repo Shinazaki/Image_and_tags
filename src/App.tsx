@@ -16,8 +16,8 @@ function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <Header/>
         <main>
+          <Header/>
           <Routes>
             <Route path="/" element={<HomePage/>}/>
             <Route path="/account" element={<AccountPage/>}/>
@@ -28,8 +28,9 @@ function App() {
             <Route path="/post/:id" element={<PostDetailPage/>}/>
             <Route path="*" element={<NotFoundPage/>}/>
           </Routes>
+          <Footer/>
         </main>
-        <Footer/>
+
       </AuthProvider>
     </BrowserRouter>
   );
