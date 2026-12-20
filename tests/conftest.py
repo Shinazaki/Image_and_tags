@@ -78,12 +78,16 @@ class FakeUserRepo:
         user.avatar_key = avatar_key
         return user
 
-    async def update_name(self, user, name: str):
-        user.name = name
-        return user
-
-    async def update_surname(self, user, surname: str):
-        user.surname = surname
+    async def update_profile(
+        self,
+        user,
+        name: str | None = None,
+        surname: str | None = None,
+    ):
+        if name is not None:
+            user.name = name
+        if surname is not None:
+            user.surname = surname
         return user
 
 

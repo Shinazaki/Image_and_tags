@@ -7,10 +7,9 @@ from models.models import User
 from repositories.token import TokenRepoDep
 from repositories.user import UserRepoDep
 from schemas.user import (
-    ChangeNameScheme,
     ChangePasswordScheme,
-    ChangeSurnameScheme,
     ResendVerificationScheme,
+    UpdateProfileScheme,
     UserAddScheme,
     UserLoginScheme,
     UserMeScheme,
@@ -149,12 +148,12 @@ class AuthService:
     def get_me(self, current_user: User) -> UserMeScheme:
         return self._to_me_schema(current_user)
 
-    async def update_name(self, current_user: User, data: ChangeNameScheme) -> UserMeScheme:
-        updated_user = await self.repo.update_name(current_user, data.name)
-        return self._to_me_schema(updated_user)
-
-    async def update_surname(self, current_user: User, data: ChangeSurnameScheme) -> UserMeScheme:
-        updated_user = await self.repo.update_surname(current_user, data.surname)
+    async def update_profile(self, current_user: User, data: UpdateProfileScheme) -> UserMeScheme:
+        updated_user = await self.repo.update_profile(
+            current_user,
+            name=data.name,
+            surname=data.surname,
+        )
         return self._to_me_schema(updated_user)
 
     async def update_avatar(self, current_user: User, avatar: UploadFile) -> UserMeScheme:

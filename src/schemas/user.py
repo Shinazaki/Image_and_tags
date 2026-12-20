@@ -1,4 +1,4 @@
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
 
 class UserSchema(BaseModel):
     username : str = Field(min_length=3, max_length=32)
@@ -36,16 +36,17 @@ class ChangePasswordScheme(BaseModel):
     new_password: str = Field(min_length=8, max_length=32)
 
 
-class ChangeNameScheme(BaseModel):
+class UpdateProfileScheme(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
-    name: str = Field(min_length=3, max_length=32)
+    name: str | None = Field(default=None, min_length=3, max_length=32)
+    surname: str | None = Field(default=None, min_length=3, max_length=32)
 
-
-class ChangeSurnameScheme(BaseModel):
-    model_config = ConfigDict(str_strip_whitespace=True)
-
-    surname: str = Field(min_length=3, max_length=32)
+    @model_validator(mode="after")
+    def check_at_least_one_field(self) -> "UpdateProfileScheme":
+        if self.name is None and self.surname is None:
+            raise ValueError("At least one field (name or surname) must be provided")
+        return self
 
 
 class UserMeScheme(BaseModel):

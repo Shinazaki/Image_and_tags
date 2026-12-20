@@ -55,14 +55,16 @@ class UserRepository(BaseRepository):
         await self.session.refresh(user)
         return user
 
-    async def update_name(self, user: User, name: str) -> User:
-        user.name = name
-        await self.session.commit()
-        await self.session.refresh(user)
-        return user
-
-    async def update_surname(self, user: User, surname: str) -> User:
-        user.surname = surname
+    async def update_profile(
+        self,
+        user: User,
+        name: str | None = None,
+        surname: str | None = None,
+    ) -> User:
+        if name is not None:
+            user.name = name
+        if surname is not None:
+            user.surname = surname
         await self.session.commit()
         await self.session.refresh(user)
         return user
