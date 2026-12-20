@@ -55,5 +55,17 @@ class UserRepository(BaseRepository):
         await self.session.refresh(user)
         return user
 
+    async def update_name(self, user: User, name: str) -> User:
+        user.name = name
+        await self.session.commit()
+        await self.session.refresh(user)
+        return user
+
+    async def update_surname(self, user: User, surname: str) -> User:
+        user.surname = surname
+        await self.session.commit()
+        await self.session.refresh(user)
+        return user
+
 
 UserRepoDep = Annotated[UserRepository, Depends()]

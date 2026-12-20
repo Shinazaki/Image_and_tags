@@ -1,4 +1,4 @@
-from pydantic import BaseModel,EmailStr,Field,field_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 class UserSchema(BaseModel):
     username : str = Field(min_length=3, max_length=32)
@@ -34,6 +34,18 @@ class UserLoginScheme(BaseModel):
 class ChangePasswordScheme(BaseModel):
     old_password: str = Field(min_length=8, max_length=32)
     new_password: str = Field(min_length=8, max_length=32)
+
+
+class ChangeNameScheme(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    name: str = Field(min_length=3, max_length=32)
+
+
+class ChangeSurnameScheme(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    surname: str = Field(min_length=3, max_length=32)
 
 
 class UserMeScheme(BaseModel):

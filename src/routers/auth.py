@@ -5,7 +5,9 @@ from fastapi import APIRouter, BackgroundTasks, Cookie, Response, UploadFile
 
 from dependencies.auth import CurrentUserDep
 from schemas.user import (
+    ChangeNameScheme,
     ChangePasswordScheme,
+    ChangeSurnameScheme,
     ResendVerificationScheme,
     UserAddScheme,
     UserLoginScheme,
@@ -100,6 +102,24 @@ async def change_password(
 @router.get("/me", response_model=UserMeScheme, summary="Get current user profile")
 async def get_me(current_user: CurrentUserDep, service: AuthServiceDep):
     return service.get_me(current_user)
+
+
+@router.patch("/me/name", response_model=UserMeScheme, summary="Change first name")
+async def update_name(
+    data: ChangeNameScheme,
+    current_user: CurrentUserDep,
+    service: AuthServiceDep,
+):
+    return await service.update_name(current_user, data)
+
+
+@router.patch("/me/surname", response_model=UserMeScheme, summary="Change surname")
+async def update_surname(
+    data: ChangeSurnameScheme,
+    current_user: CurrentUserDep,
+    service: AuthServiceDep,
+):
+    return await service.update_surname(current_user, data)
 
 
 @router.patch("/me/avatar", response_model=UserMeScheme, summary="Upload or update avatar")
