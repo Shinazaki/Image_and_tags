@@ -1,7 +1,7 @@
 .about_us_page {
   width: 100%;
   min-height: calc(100vh - 120px);
-  padding: 24px 0 60px 0;
+  padding: 24px 0 30px 0;
 }
 
 .content_wrapper {
@@ -45,10 +45,11 @@
   font-weight: bold;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 900px) {
   .content_wrapper {
     max-width: 85%;
   }
+
   .authorsGrid {
     flex-direction: column;
   }
@@ -56,5 +57,9 @@
   .pageDescription {
     padding: 0;
     margin-bottom: 1rem;
+  }
+
+  .donationText {
+    margin-top: 6%;
   }
 }
