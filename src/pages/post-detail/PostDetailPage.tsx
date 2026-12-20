@@ -1,5 +1,5 @@
 import {Link, useNavigate, useParams} from "react-router-dom";
-import {useEffect, useState} from "react";
+import {type FormEvent, useEffect, useState} from "react";
 import {usePost} from "../../hooks/usePost";
 import {useAuth} from "../../auth/AuthContext";
 import {getRequestErrorMessage} from "../../api/errors";
