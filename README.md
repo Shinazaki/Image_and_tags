@@ -1,16 +1,78 @@
-# React + Vite
+# Подслушано РАФ — Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Веб-интерфейс для публикации постов с изображениями и тегами, поиска по ленте и управления профилем.
 
-Currently, two official plugins are available:
+## Стек
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **React 19** + **TypeScript**
+- **Vite 8**
+- **React Router DOM 7**
+- **Axios** (работа с API и автоматическое обновление токена через `/auth/refresh`)
+- **Zod** (валидация форм)
 
-## React Compiler
+---
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Локальный запуск
 
-## Expanding the ESLint configuration
+### 1. Требования
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- **Node.js** 20+ (и `npm` или `pnpm`)
+- Запущенный бэкенд на `http://localhost:8000` (ветка `backend`)
+
+### 2. Клонируйте ветку `frontend`
+
+```bash
+git clone -b frontend <URL_репозитория>
+cd Image_and_tags
+```
+
+### 3. Установите зависимости
+
+```bash
+npm install
+```
+
+### 4. Запустите dev-сервер
+
+```bash
+npm run dev
+```
+
+Приложение откроется на http://localhost:5173.
+
+> В режиме разработки Vite автоматически проксирует запросы `/auth`, `/profile`, `/posts`, `/tags`, `/admin` на `http://localhost:8000` (см. `vite.config.js`). При необходимости можно задать другой адрес API через переменную окружения `VITE_API_URL` (например, в файле `.env.local`).
+
+---
+
+## Доступные команды
+
+| Команда | Описание |
+| --- | --- |
+| `npm run dev` | Запуск dev-сервера с HMR |
+| `npm run build` | Сборка продакшен-версии в папку `dist/` |
+| `npm run preview` | Локальный предпросмотр собранного `dist/` |
+| `npm run typecheck` | Проверка типов TypeScript (`tsc --noEmit`) |
+| `npm run lint` | Проверка кода через ESLint |
+
+---
+
+## Основные маршруты
+
+- `/` — лента постов, поиск по заголовку/тегам, сортировка (`new` / `old`), кнопка добавления поста
+- `/post/:id` — страница поста (изображение, автор, теги, случайные посты, удаление поста и бан тегов для админа)
+- `/create_post` — создание нового поста (загрузка изображения до 10 МБ, название, описание, теги через запятую)
+- `/account` — профиль пользователя (имя, фамилия, загрузка/удаление аватарки, смена пароля)
+- `/login` — вход
+- `/register` — регистрация
+- `/about_us` — о проекте
+- `*` — страница 404
+
+---
+
+## Сборка для продакшена
+
+```bash
+npm run build
+```
+
+Готовая статика появится в папке `dist/`. При деплое через Nginx настройте SPA fallback (`try_files $uri $uri/ /index.html;`) и проксирование `/auth`, `/profile`, `/posts`, `/tags`, `/admin`, `/media/` на бэкенд и MinIO.
