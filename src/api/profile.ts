@@ -15,3 +15,15 @@ export const updateUserInfo = async (data: updateProfilePayload): Promise<Curren
   const response = await apiClient.patch<CurrentUser>("/profile", data);
   return response.data;
 };
+
+export const uploadAvatar = async (file: File): Promise<CurrentUser> => {
+  const formData = new FormData();
+  formData.append("avatar", file);
+
+  const response = await apiClient.patch<CurrentUser>(
+    "/profile/avatar",
+    formData,
+  );
+
+  return response.data;
+};
