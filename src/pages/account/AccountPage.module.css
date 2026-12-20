@@ -65,6 +65,24 @@
   display: none;
 }
 
+.deleteAvatar {
+  width: 80%;
+  margin: 0.5rem auto 0 auto;
+  border: none;
+  border-radius: 999px;
+  padding: 6px 12px;
+  color: #fff;
+  font-weight: 600;
+  font-size: 20px;
+  cursor: pointer;
+  background: #e5484d;
+  transition: opacity 0.2s ease;
+}
+
+.deleteAvatar:hover {
+  filter: brightness(0.95);
+}
+
 .username {
   color: black;
   font-weight: 700;
@@ -74,6 +92,8 @@
 }
 
 .avatarMessage {
+  display: inline-block;
+  flex-wrap: nowrap;
   font-size: 18px;
   font-weight: 700;
   margin: 0.4rem 0;
@@ -84,7 +104,7 @@
 }
 
 .avatarMessageSuccess {
-  color: #5bc2b9;
+  color: #219808;
 }
 
 .formArea {
@@ -153,7 +173,7 @@
 }
 
 .success {
-  color: #5bc2b9;
+  color: #219808;
   margin: 0;
 }
 

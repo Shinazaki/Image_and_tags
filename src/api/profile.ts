@@ -27,3 +27,12 @@ export const uploadAvatar = async (file: File): Promise<CurrentUser> => {
 
   return response.data;
 };
+
+export const deleteAvatar = async (): Promise<CurrentUser> => {
+
+  const response = await apiClient.delete<CurrentUser>(
+    "/profile/avatar",
+  );
+
+  return response.data;
+};

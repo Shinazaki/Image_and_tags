@@ -9,6 +9,7 @@ import styles from "./AccountPage.module.css";
 import {useAuth} from "../../auth/AuthContext.tsx";
 import {changePassword, type CurrentUser} from "../../api/auth.ts";
 import {
+  deleteAvatar,
   getCurrentUser,
   updateUserInfo,
   uploadAvatar,
@@ -222,6 +223,24 @@ export const AccountPage = () => {
     }
   };
 
+  const handleAvatarDelete = async () => {
+    setAvatarError(null);
+    setSuccessAvatar(null);
+
+    try {
+      const updated = await deleteAvatar();
+
+      setCurrentUser(updated);
+      setAvatarUrl(null);
+
+      setSuccessAvatar("Аватар успешно удален");
+    } catch (error) {
+      setAvatarError(
+        error instanceof Error ? error.message : "Не удалось удалить аватар"
+      );
+    }
+  };
+
   const displayedAvatar = avatarUrl ?? "/images/rook_left.png";
 
   return (
@@ -246,6 +265,16 @@ export const AccountPage = () => {
               disabled={isUploadingAvatar}
             />
           </label>
+          {avatarUrl && <button
+            onClick={() => {
+              handleAvatarDelete();
+            }}
+            className={styles.deleteAvatar}
+            type="submit"
+            disabled={isSavingProfile}
+          >
+            <span>Удалить аватар</span>
+          </button>}
 
           <span className={styles.username}>@{username}</span>
           <div className={styles.avatarMessage}>
