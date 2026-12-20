@@ -27,6 +27,19 @@
   height: auto;
 }
 
+.authorsGrid > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.authorsGrid img {
+  width: 100%;
+  height: 300px;
+  object-fit: cover;
+  display: block;
+  border-radius: 12px;
+}
+
 .donationText {
   margin-top: 3%;
   display: flex;
