@@ -38,6 +38,7 @@ class FakeUserRepo:
                 password_hash=hashed_password,
                 is_verified=False,
                 avatar_key=None,
+                created_at=datetime.now(timezone.utc),
             )
         )
 
@@ -105,6 +106,16 @@ class FakeUserRepo:
                 tag.usage_count = max(0, tag.usage_count - 1)
             self.posts.remove(post)
         self.users.remove(user)
+
+    async def delete_expired_unverified_users(self, older_than: datetime) -> int:
+        to_delete = [
+            user
+            for user in self.users
+            if not user.is_verified and user.created_at < older_than
+        ]
+        for user in to_delete:
+            self.users.remove(user)
+        return len(to_delete)
 
 
 class FakeTokenRepo:
@@ -315,6 +326,7 @@ def verified_user(fake_db):
         password_hash=hashing_password("password123"),
         is_verified=True,
         avatar_key=None,
+        created_at=datetime.now(timezone.utc),
     )
     fake_db["users"].append(user)
     return user

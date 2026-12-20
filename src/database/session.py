@@ -34,3 +34,9 @@ async def create_db():
         await connection.execute(
             text("CREATE INDEX IF NOT EXISTS ix_tag_name_trgm ON tag USING gin (name gin_trgm_ops)")
         )
+        await connection.execute(
+            text('ALTER TABLE "user" ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ NOT NULL DEFAULT now()')
+        )
+        await connection.execute(
+            text('CREATE INDEX IF NOT EXISTS ix_user_created_at ON "user" (created_at)')
+        )

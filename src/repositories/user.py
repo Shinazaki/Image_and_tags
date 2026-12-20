@@ -1,7 +1,8 @@
+from datetime import datetime
 from typing import Annotated
 
 from fastapi import Depends
-from sqlalchemy import or_, select
+from sqlalchemy import delete, or_, select
 from sqlalchemy.orm import selectinload
 
 from models.models import Post, User
@@ -84,6 +85,15 @@ class UserRepository(BaseRepository):
                 tag.usage_count = max(0, (tag.usage_count or 0) - 1)
         await self.session.delete(user)
         await self.session.commit()
+
+    async def delete_expired_unverified_users(self, older_than: datetime) -> int:
+        query = delete(User).where(
+            User.is_verified.is_(False),
+            User.created_at < older_than,
+        )
+        result = await self.session.execute(query)
+        await self.session.commit()
+        return result.rowcount or 0
 
 
 UserRepoDep = Annotated[UserRepository, Depends()]

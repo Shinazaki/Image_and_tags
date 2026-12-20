@@ -1,16 +1,24 @@
-from contextlib import asynccontextmanager
+import asyncio
+from contextlib import asynccontextmanager, suppress
 
 import uvicorn
 from fastapi import FastAPI
 
 from database.session import create_db
 from routers import admin_tags, admin_users, auth, posts, profile, tags
+from utils.cleanup import cleanup_unverified_users_loop
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     await create_db()
-    yield
+    cleanup_task = asyncio.create_task(cleanup_unverified_users_loop())
+    try:
+        yield
+    finally:
+        cleanup_task.cancel()
+        with suppress(asyncio.CancelledError):
+            await cleanup_task
 
 
 app = FastAPI(lifespan=lifespan)

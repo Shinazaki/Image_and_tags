@@ -191,3 +191,39 @@ def test_post_username_cyrillic_and_underscore(client):
         },
     )
     assert response.status_code == 200
+
+
+def test_delete_expired_unverified_users(fake_db):
+    import asyncio
+    from datetime import datetime, timedelta, timezone
+    from types import SimpleNamespace
+    from conftest import FakeUserRepo
+
+    now = datetime.now(timezone.utc)
+    fake_db["users"].extend([
+        SimpleNamespace(
+            id=1,
+            username="expired_unverified",
+            is_verified=False,
+            created_at=now - timedelta(hours=25),
+        ),
+        SimpleNamespace(
+            id=2,
+            username="fresh_unverified",
+            is_verified=False,
+            created_at=now - timedelta(hours=2),
+        ),
+        SimpleNamespace(
+            id=3,
+            username="old_verified",
+            is_verified=True,
+            created_at=now - timedelta(hours=48),
+        ),
+    ])
+
+    repo = FakeUserRepo(fake_db["users"])
+    deleted = asyncio.run(repo.delete_expired_unverified_users(now - timedelta(hours=24)))
+
+    assert deleted == 1
+    remaining_usernames = [u.username for u in fake_db["users"]]
+    assert remaining_usernames == ["fresh_unverified", "old_verified"]
