@@ -21,8 +21,9 @@ class FakeSession:
 
 
 class FakeUserRepo:
-    def __init__(self, users: list):
+    def __init__(self, users: list, posts: list | None = None):
         self.users = users
+        self.posts = posts if posts is not None else []
         self.session = FakeSession()
 
     async def add_user(self, data, hashed_password: str):
@@ -89,6 +90,21 @@ class FakeUserRepo:
         if surname is not None:
             user.surname = surname
         return user
+
+    async def get_user_with_posts(self, user_id: int):
+        for user in self.users:
+            if user.id == user_id:
+                user.posts = [post for post in self.posts if post.user_id == user_id]
+                return user
+        return None
+
+    async def delete_user(self, user):
+        user_posts = [post for post in self.posts if post.user_id == user.id]
+        for post in user_posts:
+            for tag in post.tags:
+                tag.usage_count = max(0, tag.usage_count - 1)
+            self.posts.remove(post)
+        self.users.remove(user)
 
 
 class FakeTokenRepo:
@@ -267,7 +283,9 @@ def client(fake_db, monkeypatch):
     orig_lifespan = app.router.lifespan_context
     app.router.lifespan_context = noop_lifespan
 
-    app.dependency_overrides[UserRepository] = lambda: FakeUserRepo(fake_db["users"])
+    app.dependency_overrides[UserRepository] = lambda: FakeUserRepo(
+        fake_db["users"], fake_db["posts"]
+    )
     app.dependency_overrides[TokenRepository] = lambda: FakeTokenRepo(
         fake_db["tokens"], fake_db["resend_locks"]
     )

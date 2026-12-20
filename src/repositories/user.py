@@ -2,8 +2,9 @@ from typing import Annotated
 
 from fastapi import Depends
 from sqlalchemy import or_, select
+from sqlalchemy.orm import selectinload
 
-from models.models import User
+from models.models import Post, User
 from repositories.base import BaseRepository
 from schemas.user import UserAddScheme
 
@@ -68,6 +69,21 @@ class UserRepository(BaseRepository):
         await self.session.commit()
         await self.session.refresh(user)
         return user
+
+    async def get_user_with_posts(self, user_id: int) -> User | None:
+        query = (
+            select(User)
+            .options(selectinload(User.posts).selectinload(Post.tags))
+            .where(User.id == user_id)
+        )
+        return await self.session.scalar(query)
+
+    async def delete_user(self, user: User) -> None:
+        for post in user.posts:
+            for tag in post.tags:
+                tag.usage_count = max(0, (tag.usage_count or 0) - 1)
+        await self.session.delete(user)
+        await self.session.commit()
 
 
 UserRepoDep = Annotated[UserRepository, Depends()]

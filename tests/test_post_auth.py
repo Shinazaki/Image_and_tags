@@ -215,3 +215,69 @@ def test_update_profile_surname_too_long(client, verified_user, user_cookies):
     client.cookies.update(user_cookies)
     response = client.patch("/profile", json={"surname": "a" * 33})
     assert response.status_code == 422
+
+
+def _make_admin(fake_db):
+    from types import SimpleNamespace
+    from utils.jwt import create_access_token
+    from utils.password_hash import hashing_password
+
+    admin = SimpleNamespace(
+        id=len(fake_db["users"]) + 1,
+        username="admin_user",
+        name="Admin",
+        surname="Root",
+        email="rct.admin@bsu.by",
+        role="admin",
+        password_hash=hashing_password("password123"),
+        is_verified=True,
+        avatar_key=None,
+    )
+    fake_db["users"].append(admin)
+    token = create_access_token(admin.id, admin.role)
+    return admin, {"access_token": token}
+
+
+def test_admin_delete_user_forbidden_for_regular_user(client, verified_user, user_cookies):
+    client.cookies.update(user_cookies)
+    response = client.delete(f"/admin/users/{verified_user.id}")
+    assert response.status_code == 403
+
+
+def test_admin_delete_user_not_found(client, fake_db):
+    _, admin_cookies = _make_admin(fake_db)
+    client.cookies.update(admin_cookies)
+    response = client.delete("/admin/users/9999")
+    assert response.status_code == 404
+
+
+def test_admin_delete_self_forbidden(client, fake_db):
+    admin, admin_cookies = _make_admin(fake_db)
+    client.cookies.update(admin_cookies)
+    response = client.delete(f"/admin/users/{admin.id}")
+    assert response.status_code == 400
+
+
+def test_admin_delete_user_success(client, fake_db, verified_user, user_cookies):
+    client.cookies.update(user_cookies)
+    verified_user.avatar_key = "avatars/test_avatar.png"
+    fake_db["files"]["avatars/test_avatar.png"] = b"avatar-bytes"
+
+    post_resp = client.post(
+        "/posts",
+        data={"name": "User Post", "tags": ["tag1"]},
+        files={"image": ("post.png", b"post-bytes", "image/png")},
+    )
+    assert post_resp.status_code == 201
+    assert len(fake_db["posts"]) == 1
+    assert len(fake_db["files"]) == 2
+
+    _, admin_cookies = _make_admin(fake_db)
+    client.cookies.clear()
+    client.cookies.update(admin_cookies)
+    response = client.delete(f"/admin/users/{verified_user.id}")
+    assert response.status_code == 200
+    assert response.json() == {"message": "User deleted"}
+    assert all(u.id != verified_user.id for u in fake_db["users"])
+    assert fake_db["posts"] == []
+    assert fake_db["files"] == {}

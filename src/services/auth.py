@@ -194,5 +194,25 @@ class AuthService:
         await self.storage.delete_image(old_key)
         return self._to_me_schema(updated_user)
 
+    async def delete_user_by_admin(self, user_id: int, admin_user: User) -> dict:
+        if user_id == admin_user.id:
+            raise HTTPException(status_code=400, detail="Cannot delete your own account")
+
+        user = await self.repo.get_user_with_posts(user_id)
+        if not user:
+            raise HTTPException(status_code=404, detail="User not found")
+        if user.role == "admin":
+            raise HTTPException(status_code=403, detail="Cannot delete another admin")
+
+        keys_to_delete = [post.image_key for post in user.posts if post.image_key]
+        if user.avatar_key:
+            keys_to_delete.append(user.avatar_key)
+
+        await self.repo.delete_user(user)
+        for key in keys_to_delete:
+            await self.storage.delete_image(key)
+
+        return {"message": "User deleted"}
+
 
 AuthServiceDep = Annotated[AuthService, Depends()]
