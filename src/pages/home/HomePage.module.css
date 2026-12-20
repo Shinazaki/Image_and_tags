@@ -20,7 +20,7 @@
   margin-bottom: 16px;
 }
 
-.post_button {
+.postButton {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -34,12 +34,12 @@
   font-size: 15px;
   font-weight: 700;
   cursor: pointer;
-  transition: background-color 0.2s ease,
-  box-shadow 0.2s ease;
+  transition: background-color 0.4s ease, color 0.4s ease;
 }
 
 .post_button:hover {
-  background-color: #f4fbfa;
+  background-color: #3aa7a3;
+  color: #ffffff;
 }
 
 .post_button:focus-visible {
