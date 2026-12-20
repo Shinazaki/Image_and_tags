@@ -144,9 +144,8 @@ export const PostDetailPage = () => {
               <div className={styles.author}>
                 <img
                   className={styles.author_avatar}
-                  aria-hidden="true"
                   src={post.author.avatar_url}
-                  alt=""
+                  alt="avatar"
                 />
                 <div className={styles.authorInfo}>
                   <span className={styles.authorUsername}>@{post.author.username}</span>
