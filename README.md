@@ -39,3 +39,7 @@ git clone -b frontend https://github.com/Shinazaki/Image_and_tags.git frontend
 
 - Запуск бэкенда (локально и в Docker), переменные окружения и запуск тестов: см. `README.md` в ветке [`backend`](https://github.com/Shinazaki/Image_and_tags/tree/backend).
 - Локальный запуск фронтенда, команды сборки и маршруты: см. `README.md` в ветке [`frontend`](https://github.com/Shinazaki/Image_and_tags/tree/frontend).
+
+---
+## Design (made by Shinazaki)
+https://www.figma.com/design/EDNzjrQNhVEIzmuSJy12gN/RAF_images?node-id=0-1&t=mh5mzqn5eRBE1WXk-1
