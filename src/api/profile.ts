@@ -36,3 +36,7 @@ export const deleteAvatar = async (): Promise<CurrentUser> => {
 
   return response.data;
 };
+
+export const deleteUserByAdmin = async (userId: number): Promise<void> => {
+  await apiClient.delete(`/admin/users/${userId}`);
+};

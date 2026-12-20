@@ -1,6 +1,9 @@
-import { type ChangeEvent } from "react";
+import { useEffect, useState, type ChangeEvent } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import type { CurrentUser } from "../../api/auth";
+import { getRequestErrorMessage } from "../../api/errors";
 import type { PostsSort } from "../../api/posts";
+import { deleteUserByAdmin, getCurrentUser } from "../../api/profile";
 import { useAuth } from "../../auth/AuthContext";
 import { PostCard } from "../../components/common/post-card/PostCard";
 import { useUserPosts } from "../../hooks/useUserPosts";
@@ -15,6 +18,9 @@ export const UserPostsPage = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { user } = useAuth();
+  const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null);
+  const [isDeletingUser, setIsDeletingUser] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const sort: PostsSort = searchParams.get("sort") === "old" ? "old" : "new";
   const {
@@ -28,6 +34,24 @@ export const UserPostsPage = () => {
     loadMore,
     retry,
   } = useUserPosts(username, sort);
+
+  useEffect(() => {
+    if (!user) {
+      setCurrentUser(null);
+      return;
+    }
+
+    let cancelled = false;
+    getCurrentUser()
+      .then((me) => !cancelled && setCurrentUser(me))
+      .catch(() => !cancelled && setCurrentUser(null));
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
+
+  useEffect(() => setActionError(null), [username]);
 
   const handleSortChange = (event: ChangeEvent<HTMLSelectElement>) => {
     const nextSort: PostsSort = event.target.value === "old" ? "old" : "new";
@@ -50,6 +74,26 @@ export const UserPostsPage = () => {
   const isEmpty = !isLoading && !error && posts.length === 0;
   const showLoadMore = hasMore && !error && posts.length > 0;
   const isOwnProfile = Boolean(user && profile && user.username === profile.username);
+  const canDeleteUser = Boolean(
+    currentUser?.role === "admin" && profile && currentUser.id !== profile.id,
+  );
+
+  const handleDeleteUser = async () => {
+    if (!canDeleteUser || !profile || isDeletingUser) return;
+    if (!window.confirm(`Удалить пользователя @${profile.username} и все его посты?`)) return;
+
+    setIsDeletingUser(true);
+    setActionError(null);
+
+    try {
+      await deleteUserByAdmin(profile.id);
+      navigate("/", { replace: true });
+    } catch (err) {
+      setActionError(getRequestErrorMessage(err));
+    } finally {
+      setIsDeletingUser(false);
+    }
+  };
 
   return (
     <div className={styles.user_posts_page}>
@@ -77,10 +121,22 @@ export const UserPostsPage = () => {
               </p>
               <p className={styles.posts_count}>Постов: {total}</p>
             </div>
+            {canDeleteUser && (
+              <button
+                type="button"
+                className={styles.delete_user_button}
+                disabled={isDeletingUser}
+                onClick={() => void handleDeleteUser()}
+              >
+                {isDeletingUser ? "Удаление..." : "Удалить пользователя"}
+              </button>
+            )}
           </header>
         ) : (
           <div className={styles.profile_skeleton} />
         )}
+
+        {actionError && <p className={styles.action_error}>{actionError}</p>}
 
         <div className={styles.controls_bar}>
           {isOwnProfile && (
