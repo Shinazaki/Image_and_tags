@@ -127,3 +127,81 @@ def test_change_password_too_long_new(client, verified_user):
         json={"old_password": "password123", "new_password": "a" * 33}
     )
     assert response.status_code == 422
+
+
+def test_update_name_no_cookie(client):
+    response = client.patch("/auth/me/name", json={"name": "Ivan"})
+    assert response.status_code == 401
+
+
+def test_update_name_success(client, verified_user, user_cookies):
+    client.cookies.update(user_cookies)
+    response = client.patch("/auth/me/name", json={"name": "Ivan"})
+    assert response.status_code == 200
+    body = response.json()
+    assert body["name"] == "Ivan"
+    assert body["surname"] == verified_user.surname
+
+
+def test_update_name_trims_spaces(client, verified_user, user_cookies):
+    client.cookies.update(user_cookies)
+    response = client.patch("/auth/me/name", json={"name": "  Ivan  "})
+    assert response.status_code == 200
+    assert response.json()["name"] == "Ivan"
+
+
+def test_update_name_too_short(client, verified_user, user_cookies):
+    client.cookies.update(user_cookies)
+    response = client.patch("/auth/me/name", json={"name": "Ab"})
+    assert response.status_code == 422
+
+
+def test_update_name_only_spaces(client, verified_user, user_cookies):
+    client.cookies.update(user_cookies)
+    response = client.patch("/auth/me/name", json={"name": "   "})
+    assert response.status_code == 422
+
+
+def test_update_name_too_long(client, verified_user, user_cookies):
+    client.cookies.update(user_cookies)
+    response = client.patch("/auth/me/name", json={"name": "a" * 33})
+    assert response.status_code == 422
+
+
+def test_update_surname_no_cookie(client):
+    response = client.patch("/auth/me/surname", json={"surname": "Petrov"})
+    assert response.status_code == 401
+
+
+def test_update_surname_success(client, verified_user, user_cookies):
+    client.cookies.update(user_cookies)
+    response = client.patch("/auth/me/surname", json={"surname": "Petrov"})
+    assert response.status_code == 200
+    body = response.json()
+    assert body["surname"] == "Petrov"
+    assert body["name"] == verified_user.name
+
+
+def test_update_surname_trims_spaces(client, verified_user, user_cookies):
+    client.cookies.update(user_cookies)
+    response = client.patch("/auth/me/surname", json={"surname": "  Petrov  "})
+    assert response.status_code == 200
+    assert response.json()["surname"] == "Petrov"
+
+
+def test_update_surname_too_short(client, verified_user, user_cookies):
+    client.cookies.update(user_cookies)
+    response = client.patch("/auth/me/surname", json={"surname": "Ab"})
+    assert response.status_code == 422
+
+
+def test_update_surname_only_spaces(client, verified_user, user_cookies):
+    client.cookies.update(user_cookies)
+    response = client.patch("/auth/me/surname", json={"surname": "   "})
+    assert response.status_code == 422
+
+
+def test_update_surname_too_long(client, verified_user, user_cookies):
+    client.cookies.update(user_cookies)
+    response = client.patch("/auth/me/surname", json={"surname": "a" * 33})
+    assert response.status_code == 422

@@ -78,6 +78,14 @@ class FakeUserRepo:
         user.avatar_key = avatar_key
         return user
 
+    async def update_name(self, user, name: str):
+        user.name = name
+        return user
+
+    async def update_surname(self, user, surname: str):
+        user.surname = surname
+        return user
+
 
 class FakeTokenRepo:
     def __init__(self, tokens: dict, resend_locks: set | None = None):
