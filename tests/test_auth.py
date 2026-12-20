@@ -191,6 +191,9 @@ def test_post_username_special_chars(client):
             },
         )
         assert response.status_code == 422, f"Expected 422 for {bad_username!r}"
+        detail = response.json()["detail"]
+        assert detail[0]["msg"] == "Юзернейм может содержать только буквы (латиница/кириллица), цифры и '_'"
+        assert "Value error, " not in detail[0]["msg"]
 
 
 def test_post_username_cyrillic_and_underscore(client):
