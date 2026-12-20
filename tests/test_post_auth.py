@@ -183,8 +183,15 @@ def test_update_profile_both_and_trim_spaces(client, verified_user, user_cookies
 
 def test_update_profile_name_too_short(client, verified_user, user_cookies):
     client.cookies.update(user_cookies)
-    response = client.patch("/profile", json={"name": "Ab"})
+    response = client.patch("/profile", json={"name": "A"})
     assert response.status_code == 422
+
+
+def test_update_profile_two_char_name(client, verified_user, user_cookies):
+    client.cookies.update(user_cookies)
+    response = client.patch("/profile", json={"name": "Ян"})
+    assert response.status_code == 200
+    assert response.json()["name"] == "Ян"
 
 
 def test_update_profile_name_only_spaces(client, verified_user, user_cookies):
@@ -281,3 +288,45 @@ def test_admin_delete_user_success(client, fake_db, verified_user, user_cookies)
     assert all(u.id != verified_user.id for u in fake_db["users"])
     assert fake_db["posts"] == []
     assert fake_db["files"] == {}
+
+
+def test_update_avatar_deletes_old_from_storage(client, fake_db, verified_user, user_cookies):
+    client.cookies.update(user_cookies)
+
+    first_resp = client.patch(
+        "/profile/avatar",
+        files={"avatar": ("a1.png", b"img1", "image/png")},
+    )
+    assert first_resp.status_code == 200
+    first_key = verified_user.avatar_key
+    assert first_key is not None
+    assert first_key in fake_db["files"]
+
+    second_resp = client.patch(
+        "/profile/avatar",
+        files={"avatar": ("a2.png", b"img2", "image/png")},
+    )
+    assert second_resp.status_code == 200
+    second_key = verified_user.avatar_key
+    assert second_key is not None
+    assert second_key != first_key
+    assert first_key not in fake_db["files"]
+    assert second_key in fake_db["files"]
+
+
+def test_delete_avatar_deletes_from_storage(client, fake_db, verified_user, user_cookies):
+    client.cookies.update(user_cookies)
+
+    upload_resp = client.patch(
+        "/profile/avatar",
+        files={"avatar": ("a1.png", b"img1", "image/png")},
+    )
+    assert upload_resp.status_code == 200
+    old_key = verified_user.avatar_key
+    assert old_key is not None
+    assert old_key in fake_db["files"]
+
+    del_resp = client.delete("/profile/avatar")
+    assert del_resp.status_code == 200
+    assert verified_user.avatar_key is None
+    assert old_key not in fake_db["files"]

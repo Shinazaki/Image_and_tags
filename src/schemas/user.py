@@ -6,7 +6,7 @@ USERNAME_PATTERN = re.compile(r"^[a-zA-Zа-яА-ЯёЁ0-9_]+$")
 
 class UserSchema(BaseModel):
     username : str = Field(min_length=3, max_length=32)
-    name : str = Field(min_length=3, max_length=32)
+    name : str = Field(min_length=2, max_length=32)
     surname : str = Field(min_length=3, max_length=32)
     email: EmailStr = Field(max_length=32)
 
@@ -52,7 +52,7 @@ class ChangePasswordScheme(BaseModel):
 class UpdateProfileScheme(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
-    name: str | None = Field(default=None, min_length=3, max_length=32)
+    name: str | None = Field(default=None, min_length=2, max_length=32)
     surname: str | None = Field(default=None, min_length=3, max_length=32)
 
     @model_validator(mode="after")

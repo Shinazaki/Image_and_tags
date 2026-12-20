@@ -36,10 +36,24 @@ def test_post_long_username(client):
 def test_post_invalid_name(client):
     response=client.post(
         "/auth/register",
-        json={"username": "Aglay1","name": "Ag","surname": "Radik","email": "rct.polinka@example.com","password": "23454332"
+        json={"username": "Aglay1","name": "A","surname": "Radik","email": "rct.polinka@example.com","password": "23454332"
        }
     )
     assert response.status_code==422
+
+
+def test_post_two_char_name(client):
+    response = client.post(
+        "/auth/register",
+        json={
+            "username": "Yan_user",
+            "name": "Ян",
+            "surname": "Иванов",
+            "email": "rct.yan@bsu.by",
+            "password": "23454332",
+        },
+    )
+    assert response.status_code == 200
 def test_post_invalid_surname(client):
     response=client.post(
         "/auth/register",
