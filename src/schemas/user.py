@@ -1,10 +1,23 @@
+import re
+
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
+
+USERNAME_PATTERN = re.compile(r"^[a-zA-Zа-яА-ЯёЁ0-9_]+$")
 
 class UserSchema(BaseModel):
     username : str = Field(min_length=3, max_length=32)
     name : str = Field(min_length=3, max_length=32)
     surname : str = Field(min_length=3, max_length=32)
     email: EmailStr = Field(max_length=32)
+
+    @field_validator("username")
+    @classmethod
+    def validate_username(cls, value: str) -> str:
+        if not USERNAME_PATTERN.fullmatch(value):
+            raise ValueError(
+                "Юзернейм может содержать только буквы (латиница/кириллица), цифры и '_'"
+            )
+        return value
 
     @field_validator("email")
     @classmethod

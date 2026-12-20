@@ -162,3 +162,32 @@ def test_post_normalized(client, fake_db):
 
     assert user is not None
     assert user.email == "rct.user@bsu.by"
+
+
+def test_post_username_special_chars(client):
+    for bad_username in ("Agl@y", "Agl ay", "Agl/ay", "Agl!ay"):
+        response = client.post(
+            "/auth/register",
+            json={
+                "username": bad_username,
+                "name": "Agl",
+                "surname": "Radik",
+                "email": "rct.special@bsu.by",
+                "password": "23454332",
+            },
+        )
+        assert response.status_code == 422, f"Expected 422 for {bad_username!r}"
+
+
+def test_post_username_cyrillic_and_underscore(client):
+    response = client.post(
+        "/auth/register",
+        json={
+            "username": "Иван_123",
+            "name": "Иван",
+            "surname": "Иванов",
+            "email": "rct.cyrillic@bsu.by",
+            "password": "23454332",
+        },
+    )
+    assert response.status_code == 200

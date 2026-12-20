@@ -78,6 +78,13 @@ class AuthService:
             "message": "If the account exists and is not verified, a verification email has been sent"
         }
 
+    async def validate_verification_token(self, token: str) -> str:
+        email = decode_token(token)
+        user = await self.repo.get_user_by_email(email)
+        if not user:
+            raise HTTPException(status_code=404, detail="User not found")
+        return email
+
     async def verify_email(self, token: str) -> dict:
         email = decode_token(token)
         updated = await self.repo.change_verification_status(email)

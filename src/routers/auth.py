@@ -1,7 +1,9 @@
+import html
 import os
 from typing import Annotated
 
-from fastapi import APIRouter, BackgroundTasks, Cookie, Response
+from fastapi import APIRouter, BackgroundTasks, Cookie, Form, Response
+from fastapi.responses import HTMLResponse
 
 from dependencies.auth import CurrentUserDep
 from schemas.user import (
@@ -14,6 +16,73 @@ from services.auth import AuthServiceDep
 from utils.jwt import ACCESS_EXPIRE_SECONDS, REFRESH_EXPIRE_SECONDS
 
 COOKIE_SECURE = os.getenv("COOKIE_SECURE", "false").lower() == "true"
+FRONTEND_URL = os.getenv("FRONTEND_URL", "https://shinazaki.tech").rstrip("/")
+
+
+def _render_verify_page(title: str, body_html: str) -> str:
+    return f"""<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light" />
+  <title>{html.escape(title)} — Подслушано РАФ</title>
+  <style>
+    body {{
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: #f4f7f7;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: #08060d;
+      box-sizing: border-box;
+    }}
+    .card {{
+      width: 100%;
+      max-width: 420px;
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 32px 28px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    }}
+    h1 {{
+      margin: 0 0 12px;
+      font-size: 24px;
+      color: #3aa7a3;
+    }}
+    p {{
+      margin: 0 0 24px;
+      font-size: 16px;
+      line-height: 1.5;
+      color: #5a5364;
+    }}
+    .btn {{
+      display: inline-block;
+      padding: 12px 28px;
+      border: none;
+      border-radius: 999px;
+      background: #3aa7a3;
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }}
+    .btn:hover {{
+      background: #2f8f8b;
+    }}
+  </style>
+</head>
+<body>
+  <div class="card">
+    {body_html}
+  </div>
+</body>
+</html>"""
 
 router = APIRouter(
     prefix="/auth",
@@ -52,9 +121,37 @@ async def registration(data: UserAddScheme, service: AuthServiceDep, background:
     return await service.register(data, background)
 
 
-@router.get("/register/verify", summary="Email verification")
-async def verify_email(token: str, service: AuthServiceDep):
-    return await service.verify_email(token)
+@router.get("/register/verify", response_class=HTMLResponse, summary="Email verification confirmation page")
+async def verify_email_page(token: str, service: AuthServiceDep):
+    await service.validate_verification_token(token)
+    escaped_token = html.escape(token, quote=True)
+    content = _render_verify_page(
+        "Подтверждение почты",
+        f"""
+        <h1>Подтверждение почты</h1>
+        <p>Нажмите кнопку ниже, чтобы завершить регистрацию аккаунта.</p>
+        <form method="post" action="/auth/register/verify">
+          <input type="hidden" name="token" value="{escaped_token}" />
+          <button type="submit" class="btn">Подтвердить почту</button>
+        </form>
+        """,
+    )
+    return HTMLResponse(content=content)
+
+
+@router.post("/register/verify", response_class=HTMLResponse, summary="Confirm email verification")
+async def verify_email_confirm(token: Annotated[str, Form()], service: AuthServiceDep):
+    await service.verify_email(token)
+    login_url = html.escape(f"{FRONTEND_URL}/login", quote=True)
+    content = _render_verify_page(
+        "Почта подтверждена",
+        f"""
+        <h1>Почта подтверждена!</h1>
+        <p>Ваш аккаунт активирован. Теперь можно войти на сайт.</p>
+        <a href="{login_url}" class="btn">Перейти ко входу</a>
+        """,
+    )
+    return HTMLResponse(content=content)
 
 
 @router.post("/resend-verification", summary="Resend verification email")
