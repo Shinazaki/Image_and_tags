@@ -181,7 +181,7 @@ const CreatePostPage = () => {
               type="text"
               value={name}
               onChange={(event) => setName(event.target.value)}
-              placeholder="Чем порадуете сегодня?"
+              placeholder="Введите название"
               maxLength={128}
               required
             />
@@ -192,7 +192,7 @@ const CreatePostPage = () => {
             <textarea
               value={description}
               onChange={(event) => setDescription(event.target.value)}
-              placeholder="Опишите что-нибудь нам"
+              placeholder="Введите описание"
               maxLength={512}
             />
           </label>
@@ -203,7 +203,7 @@ const CreatePostPage = () => {
               type="text"
               value={tagsInput}
               onChange={(event) => setTagsInput(event.target.value)}
-              placeholder="лабы, рэ, питон"
+              placeholder="Например: учеба, мемы"
             />
             <span className={styles.hint}>
               Через запятую, до {MAX_TAGS} тегов

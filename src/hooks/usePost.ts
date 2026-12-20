@@ -1,24 +1,31 @@
+import axios from "axios";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { getRequestErrorMessage } from "../api/errors";
 import { getPostById, type Post } from "../api/posts";
 
 export const usePost = (id: number) => {
   const [post, setPost] = useState<Post | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isNotFound, setIsNotFound] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const isLoadingRef = useRef(false);
   const requestIdRef = useRef(0);
 
   const loadPost = useCallback(async () => {
-    if (isLoadingRef.current) {
+    const requestId = ++requestIdRef.current;
+
+    if (!Number.isInteger(id) || id <= 0) {
+      setPost(null);
+      setError(null);
+      setIsNotFound(true);
+      setIsLoading(false);
       return;
     }
 
-    isLoadingRef.current = true;
     setIsLoading(true);
+    setIsNotFound(false);
     setError(null);
-
-    const requestId = ++requestIdRef.current;
+    setPost(null);
 
     try {
       const data = await getPostById(id);
@@ -32,9 +39,14 @@ export const usePost = (id: number) => {
       if (requestId !== requestIdRef.current) {
         return;
       }
+
+      if (axios.isAxiosError(err) && err.response?.status === 404) {
+        setIsNotFound(true);
+      } else {
+        setError(getRequestErrorMessage(err));
+      }
     } finally {
       if (requestId === requestIdRef.current) {
-        isLoadingRef.current = false;
         setIsLoading(false);
       }
     }
@@ -45,7 +57,6 @@ export const usePost = (id: number) => {
 
     return () => {
       requestIdRef.current += 1;
-      isLoadingRef.current = false;
     };
   }, [loadPost]);
 
@@ -56,6 +67,7 @@ export const usePost = (id: number) => {
   return {
     post,
     isLoading,
+    isNotFound,
     error,
     retry,
   };
