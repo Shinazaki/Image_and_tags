@@ -1,6 +1,11 @@
-import { useState, type FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
-import { getAuthErrorMessage, registerUser } from "../../api/auth";
+import {isAxiosError} from "axios";
+import {useEffect, useState, type FormEvent} from "react";
+import {useNavigate} from "react-router-dom";
+import {
+  getAuthErrorMessage,
+  registerUser,
+  resendVerificationEmail,
+} from "../../api/auth";
 import styles from "./RegisterPage.module.css";
 
 const RegisterPage = () => {
@@ -16,6 +21,38 @@ const RegisterPage = () => {
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [isResending, setIsResending] = useState(false);
+  const [hasSent, setHasSent] = useState(false);
+  const [cooldown, setCooldown] = useState(0);
+
+  useEffect(() => {
+    if (cooldown <= 0) return;
+
+    const timer = window.setTimeout(() => {
+      setCooldown((prev) => Math.max(prev - 1, 0));
+    }, 1000);
+
+    return () => window.clearTimeout(timer);
+  }, [cooldown]);
+
+  const handleResend = async () => {
+    setError(null);
+    setIsResending(true);
+
+    try {
+      await resendVerificationEmail(email.trim());
+      setSuccessMessage("Письмо с подтверждением отправлено на вашу почту!");
+      setCooldown(30);
+    } catch (err) {
+      if (isAxiosError(err) && err.response?.status === 429) {
+        setError("Письмо уже отправлено, попробуйте позже");
+      } else {
+        setError(getAuthErrorMessage(err));
+      }
+    } finally {
+      setIsResending(false);
+    }
+  };
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -43,10 +80,9 @@ const RegisterPage = () => {
         password,
       });
       setSuccessMessage("Письмо с подтверждением отправлено на вашу почту!");
+      setHasSent(true);
+      setCooldown(30);
 
-      setTimeout(() => {
-        navigate("/login");
-      }, 2500);
     } catch (err) {
       setError(getAuthErrorMessage(err));
     } finally {
@@ -84,7 +120,7 @@ const RegisterPage = () => {
             placeholder="Введите Имя"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            minLength={3}
+            minLength={2}
             maxLength={32}
             autoComplete="given-name"
             required
@@ -123,11 +159,22 @@ const RegisterPage = () => {
           {successMessage && (
             <p className={styles.successMessage}>{successMessage}</p>
           )}
-          <button type="submit" disabled={isLoading}>
-            {isLoading ? "Регистрация..." : "Зарегистрироваться"}
-          </button>
+          {hasSent && cooldown > 0 && (
+            <p className={styles.cooldownMessage}>
+              Отправить еще раз через {cooldown} сек
+            </p>
+          )}
+          {hasSent ? (
+            <button type="button" onClick={handleResend} disabled={isResending}>
+              {isResending ? "Отправка..." : "Отправить письмо еще раз"}
+            </button>
+          ) : (
+            <button type="submit" disabled={isLoading}>
+              {isLoading ? "Регистрация..." : "Зарегистрироваться"}
+            </button>
+          )}
         </form>
-        <img src="/images/rook_right.png" alt="Грач сбоку" />
+        <img src="/images/rook_right.png" alt="Rook left"/>
       </div>
     </div>
   );

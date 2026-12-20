@@ -38,6 +38,13 @@ export const registerUser = async (data: RegisterPayload): Promise<User> => {
   return response.data;
 };
 
+export const resendVerificationEmail = async (email: string): Promise<{message: string}> => {
+  const response = await apiClient.post<{message: string}>("/auth/resend-verification", {
+    email,
+  });
+  return response.data;
+};
+
 export const loginUser = async (data: LoginPayload): Promise<User> => {
   const response = await apiClient.post<User>("/auth/login", data);
   return response.data;

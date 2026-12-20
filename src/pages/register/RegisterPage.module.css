@@ -40,6 +40,23 @@
   padding: 0;
 }
 
+.successMessage {
+  color: #2e7d32;
+  font-weight: 600;
+  padding: 0;
+}
+
+.cooldownMessage {
+  color: #3aa7a3;
+  font-weight: 600;
+  padding: 0;
+}
+
+.container button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 .container h1 {
   font-size: 56px;
   font-weight: 700;
