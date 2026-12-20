@@ -2,7 +2,7 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
 const backendTarget = 'http://localhost:8000'
-const apiPrefixes = ['/auth', '/posts', '/tags', '/admin']
+const apiPrefixes = ['/auth', '/profile', '/posts', '/tags', '/admin']
 
 export default defineConfig({
   plugins: [react()],

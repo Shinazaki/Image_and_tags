@@ -2,11 +2,12 @@ import {Link, useNavigate, useParams} from "react-router-dom";
 import {useEffect, useState} from "react";
 import {usePost} from "../../hooks/usePost";
 import {useAuth} from "../../auth/AuthContext";
-import {getCurrentUser, type CurrentUser} from "../../api/auth";
 import {getRequestErrorMessage} from "../../api/errors";
 import {deletePost, getRandomPosts, type Post} from "../../api/posts";
 import {setTagBan} from "../../api/tags";
 import styles from "./PostDetailPage.module.css";
+import {CurrentUser} from "../../api/auth.ts";
+import {getCurrentUser} from "../../api/profile.ts";
 
 const SIDEBAR_CARD_COUNT = 8;
 

@@ -1,8 +1,8 @@
 import styles from "./Header.module.css";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import { useAuth } from "../../../auth/AuthContext";
-import { useEffect, useState } from "react";
-import type { FormEvent } from "react";
+import {Link, useLocation, useNavigate} from "react-router-dom";
+import {useAuth} from "../../../auth/AuthContext.tsx";
+import {useEffect, useState} from "react";
+import type {FormEvent} from "react";
 
 const MAX_QUERY_LENGTH = 128;
 
@@ -14,7 +14,7 @@ const getUrlQuery = (pathname: string, search: string) =>
 export const Header = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, signOut } = useAuth();
+  const {user, signOut} = useAuth();
 
   const urlQuery = getUrlQuery(location.pathname, location.search);
   const [query, setQuery] = useState(urlQuery);
@@ -63,7 +63,7 @@ export const Header = () => {
   return (
     <header className={styles.header}>
       <Link to="/" className={styles.header_info} aria-label="На главную">
-        <img src="/icons/logo.svg" alt="" />
+        <img src="/icons/logo.svg" alt=""/>
         <h1>Подслушано РАФ</h1>
       </Link>
       <div className={styles.main_section}>
@@ -77,7 +77,7 @@ export const Header = () => {
             className={styles.search_button}
             aria-label="Найти"
           >
-            <img src="/icons/search_icon.svg" alt="" />
+            <img src="/icons/search_icon.svg" alt=""/>
           </button>
           <input
             type="text"

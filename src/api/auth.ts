@@ -1,6 +1,6 @@
-import { isAxiosError } from "axios";
-import { apiClient } from "./client";
-import { getRequestErrorMessage } from "./errors";
+import {isAxiosError} from "axios";
+import {apiClient} from "./client";
+import {getRequestErrorMessage} from "./errors";
 
 export interface User {
   id: number;
@@ -13,7 +13,11 @@ export interface User {
 export interface CurrentUser {
   id: number;
   username: string;
+  name: string;
+  surname: string;
+  email: string;
   role: string;
+  avatar_url?: string | null;
 }
 
 export interface LoginPayload {
@@ -44,8 +48,17 @@ export const logoutUser = async (): Promise<User> => {
   return response.data;
 };
 
-export const getCurrentUser = async (): Promise<CurrentUser> => {
-  const response = await apiClient.get<CurrentUser>("/auth/me");
+export interface ChangePasswordPayload {
+  oldPassword: string;
+  newPassword: string;
+}
+
+export const changePassword = async (data: ChangePasswordPayload): Promise<any> => {
+  const mappedData = {
+    old_password: data.oldPassword,
+    new_password: data.newPassword,
+  }
+  const response = await apiClient.patch<any>("/auth/change-password", mappedData);
   return response.data;
 };
 
