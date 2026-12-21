@@ -40,12 +40,6 @@ async def create_db():
         await connection.execute(
             text('CREATE INDEX IF NOT EXISTS ix_user_created_at ON "user" (created_at)')
         )
-        await connection.execute(
-            text(
-                "CREATE INDEX IF NOT EXISTS ix_post_likes_count "
-                "ON post (likes_count DESC, id DESC)"
-            )
-        )
         likes_count_column = await connection.execute(
             text(
                 "SELECT 1 FROM information_schema.columns "
@@ -74,3 +68,9 @@ async def create_db():
                         ")"
                     )
                 )
+        await connection.execute(
+            text(
+                "CREATE INDEX IF NOT EXISTS ix_post_likes_count "
+                "ON post (likes_count DESC, id DESC)"
+            )
+        )
