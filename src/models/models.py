@@ -31,6 +31,7 @@ class Post(Base):
     name: Mapped[str] = mapped_column(String(length=128))
     description: Mapped[str | None] = mapped_column(String(length=512), nullable=True)
     image_key: Mapped[str] = mapped_column(String(length=255))
+    likes_count: Mapped[int] = mapped_column(BigInteger, default=0, server_default="0", nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), index=True)
 
     author: Mapped["User"] = relationship(back_populates="posts")
@@ -55,3 +56,13 @@ class PostAndTags(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     tag_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("tag.id", ondelete="CASCADE"), index=True)
     post_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("post.id", ondelete="CASCADE"), index=True)
+
+
+class PostLike(Base):
+    __tablename__ = "post_like"
+    __table_args__ = (UniqueConstraint("user_id", "post_id", name="uq_user_post_like"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("user.id", ondelete="CASCADE"), index=True)
+    post_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("post.id", ondelete="CASCADE"), index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

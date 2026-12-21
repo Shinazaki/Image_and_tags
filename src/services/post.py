@@ -5,6 +5,7 @@ from fastapi import Depends, HTTPException, UploadFile
 
 from database.minio import StorageDep
 from models.models import Post, User
+from repositories.like import LikeRepoDep
 from repositories.post import PostRepoDep
 from repositories.tag import TagRepoDep
 from repositories.user import UserRepoDep
@@ -42,13 +43,19 @@ class PostService:
         tag_repo: TagRepoDep,
         user_repo: UserRepoDep,
         storage: StorageDep,
+        like_repo: LikeRepoDep,
     ):
         self.post_repo = post_repo
         self.tag_repo = tag_repo
         self.user_repo = user_repo
         self.storage = storage
+        self.like_repo = like_repo
 
-    def _to_read_schema(self, post: Post) -> PostReadSchema:
+    def _to_read_schema(
+        self,
+        post: Post,
+        is_liked: bool = False,
+    ) -> PostReadSchema:
         avatar_url = (
             self.storage.get_image_url(post.author.avatar_key)
             if post.author.avatar_key
@@ -68,6 +75,8 @@ class PostService:
                 avatar_url=avatar_url,
             ),
             tags=[TagShortSchema.model_validate(tag) for tag in post.tags if not tag.is_banned],
+            likes_count=getattr(post, "likes_count", 0) or 0,
+            is_liked=is_liked,
         )
 
     def _to_feed_item_schema(self, post: Post) -> PostFeedItemSchema:
@@ -77,6 +86,7 @@ class PostService:
             image_url=self.storage.get_image_url(post.image_key),
             author=PostAuthorSchema.model_validate(post.author),
             tags=[TagShortSchema.model_validate(tag) for tag in post.tags if not tag.is_banned],
+            likes_count=getattr(post, "likes_count", 0) or 0,
         )
 
     async def create_post(
@@ -144,7 +154,7 @@ class PostService:
         page: int,
         limit: int,
         search: str | None = None,
-        sort: str = "new"
+        sort: str = "new",
     ) -> PaginatedPostsSchema:
         cleaned_search = search.strip() if search else None
         if cleaned_search == "":
@@ -202,11 +212,19 @@ class PostService:
         posts = await self.post_repo.get_random(limit=limit)
         return [self._to_feed_item_schema(post) for post in posts]
 
-    async def get_post(self, post_id: int) -> PostReadSchema:
+    async def get_post(
+        self,
+        post_id: int,
+        current_user: User | None = None,
+    ) -> PostReadSchema:
         post = await self.post_repo.get_by_id(post_id)
         if not post:
             raise HTTPException(status_code=404, detail="Post not found")
-        return self._to_read_schema(post)
+
+        is_liked = False
+        if current_user:
+            is_liked = await self.like_repo.get_like(current_user.id, post_id) is not None
+        return self._to_read_schema(post, is_liked=is_liked)
 
     async def delete_post(self, post_id: int, current_user: User) -> dict:
         post = await self.post_repo.get_by_id(post_id)

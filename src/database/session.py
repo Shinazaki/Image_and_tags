@@ -40,3 +40,37 @@ async def create_db():
         await connection.execute(
             text('CREATE INDEX IF NOT EXISTS ix_user_created_at ON "user" (created_at)')
         )
+        await connection.execute(
+            text(
+                "CREATE INDEX IF NOT EXISTS ix_post_likes_count "
+                "ON post (likes_count DESC, id DESC)"
+            )
+        )
+        likes_count_column = await connection.execute(
+            text(
+                "SELECT 1 FROM information_schema.columns "
+                "WHERE table_schema = current_schema() AND table_name = 'post' AND column_name = 'likes_count'"
+            )
+        )
+        if likes_count_column.scalar() is None:
+            old_likes_column = await connection.execute(
+                text(
+                    "SELECT 1 FROM information_schema.columns "
+                    "WHERE table_schema = current_schema() AND table_name = 'post' AND column_name = 'likes'"
+                )
+            )
+            if old_likes_column.scalar() is not None:
+                await connection.execute(
+                    text("ALTER TABLE post RENAME COLUMN likes TO likes_count")
+                )
+            else:
+                await connection.execute(
+                    text("ALTER TABLE post ADD COLUMN likes_count BIGINT NOT NULL DEFAULT 0")
+                )
+                await connection.execute(
+                    text(
+                        "UPDATE post p SET likes_count = ("
+                        "SELECT COUNT(*) FROM post_like pl WHERE pl.post_id = p.id"
+                        ")"
+                    )
+                )

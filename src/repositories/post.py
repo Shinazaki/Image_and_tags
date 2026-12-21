@@ -81,6 +81,8 @@ class PostRepository(BaseRepository):
         order_by_map = {
             "new": (Post.created_at.desc(), Post.id.desc()),
             "old": (Post.created_at.asc(), Post.id.asc()),
+            "likes": (Post.likes_count.desc(), Post.id.desc()),
+
         }
         order_columns = []
         if search:
@@ -133,6 +135,10 @@ class PostRepository(BaseRepository):
             .limit(limit)
         )
         return list(await self.session.scalars(query))
+
+    async def get_likes_count(self, post_id: int) -> int:
+        query = select(Post.likes_count).where(Post.id == post_id)
+        return await self.session.scalar(query) or 0
 
     async def delete_post(self, post: Post) -> None:
         for tag in post.tags:

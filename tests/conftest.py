@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 
 from database.minio import get_storage
 from main import app
+from repositories.like import LikeRepository
 from repositories.post import PostRepository
 from repositories.tag import TagRepository
 from repositories.token import TokenRepository
@@ -21,9 +22,10 @@ class FakeSession:
 
 
 class FakeUserRepo:
-    def __init__(self, users: list, posts: list | None = None):
+    def __init__(self, users: list, posts: list | None = None, likes: list | None = None):
         self.users = users
         self.posts = posts if posts is not None else []
+        self.likes = likes if likes is not None else []
         self.session = FakeSession()
 
     async def add_user(self, data, hashed_password: str):
@@ -101,10 +103,16 @@ class FakeUserRepo:
 
     async def delete_user(self, user):
         user_posts = [post for post in self.posts if post.user_id == user.id]
+        post_ids = {post.id for post in user_posts}
         for post in user_posts:
             for tag in post.tags:
                 tag.usage_count = max(0, tag.usage_count - 1)
             self.posts.remove(post)
+        self.likes[:] = [
+            like
+            for like in self.likes
+            if like.user_id != user.id and like.post_id not in post_ids
+        ]
         self.users.remove(user)
 
     async def delete_expired_unverified_users(self, older_than: datetime) -> int:
@@ -161,9 +169,10 @@ class FakeTagRepo:
 
 
 class FakePostRepo:
-    def __init__(self, posts: list, users: list):
+    def __init__(self, posts: list, users: list, likes: list | None = None):
         self.posts = posts
         self.users = users
+        self.likes = likes if likes is not None else []
         self.session = FakeSession()
 
     async def create_post(
@@ -183,6 +192,7 @@ class FakePostRepo:
             name=name,
             description=description,
             image_key=image_key,
+            likes_count=0,
             created_at=datetime.now(timezone.utc),
             author=author,
             tags=list(tags),
@@ -239,10 +249,68 @@ class FakePostRepo:
     async def get_random(self, limit: int):
         return list(self.posts)[:limit]
 
+    async def get_likes_count(self, post_id: int) -> int:
+        for post in self.posts:
+            if post.id == post_id:
+                return getattr(post, "likes_count", 0) or 0
+        return 0
+
     async def delete_post(self, post):
         for tag in post.tags:
             tag.usage_count = max(0, tag.usage_count - 1)
         self.posts.remove(post)
+        self.likes[:] = [like for like in self.likes if like.post_id != post.id]
+
+
+class FakeLikeRepo:
+    def __init__(self, likes: list, posts: list | None = None):
+        self.likes = likes
+        self.posts = posts if posts is not None else []
+
+    def _get_post(self, post_id: int):
+        for post in self.posts:
+            if post.id == post_id:
+                return post
+        return None
+
+    async def get_like(self, user_id: int, post_id: int):
+        for like in self.likes:
+            if like.user_id == user_id and like.post_id == post_id:
+                return like
+        return None
+
+    async def toggle_like(self, user_id: int, post_id: int) -> bool:
+        existing = await self.get_like(user_id, post_id)
+        post = self._get_post(post_id)
+        if existing is not None:
+            self.likes.remove(existing)
+            if post is not None:
+                post.likes_count = max(0, (getattr(post, "likes_count", 0) or 0) - 1)
+            return False
+        self.likes.append(SimpleNamespace(user_id=user_id, post_id=post_id))
+        if post is not None:
+            post.likes_count = (getattr(post, "likes_count", 0) or 0) + 1
+        return True
+
+    async def count_for_post(self, post_id: int) -> int:
+        post = self._get_post(post_id)
+        if post is not None:
+            return getattr(post, "likes_count", 0) or 0
+        return sum(1 for like in self.likes if like.post_id == post_id)
+
+    async def get_liked_post_ids(self, user_id: int, post_ids: list[int]) -> set[int]:
+        return {
+            like.post_id
+            for like in self.likes
+            if like.user_id == user_id and like.post_id in post_ids
+        }
+
+    async def get_counts_for_posts(self, post_ids: list[int]) -> dict[int, int]:
+        counts: dict[int, int] = {}
+        for like in self.likes:
+            if like.post_id in post_ids:
+                counts[like.post_id] = counts.get(like.post_id, 0) + 1
+        return counts
 
 
 class FakeStorage:
@@ -275,6 +343,7 @@ def fake_db():
         "resend_locks": set(),
         "tags": [],
         "posts": [],
+        "likes": [],
         "files": {},
         "sent_emails": [],
     }
@@ -295,14 +364,17 @@ def client(fake_db, monkeypatch):
     app.router.lifespan_context = noop_lifespan
 
     app.dependency_overrides[UserRepository] = lambda: FakeUserRepo(
-        fake_db["users"], fake_db["posts"]
+        fake_db["users"], fake_db["posts"], fake_db["likes"]
     )
     app.dependency_overrides[TokenRepository] = lambda: FakeTokenRepo(
         fake_db["tokens"], fake_db["resend_locks"]
     )
     app.dependency_overrides[TagRepository] = lambda: FakeTagRepo(fake_db["tags"])
     app.dependency_overrides[PostRepository] = lambda: FakePostRepo(
-        fake_db["posts"], fake_db["users"]
+        fake_db["posts"], fake_db["users"], fake_db["likes"]
+    )
+    app.dependency_overrides[LikeRepository] = lambda: FakeLikeRepo(
+        fake_db["likes"], fake_db["posts"]
     )
     app.dependency_overrides[get_storage] = lambda: FakeStorage(fake_db["files"])
 
