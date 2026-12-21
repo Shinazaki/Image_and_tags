@@ -22,6 +22,8 @@ export interface Post {
   image_url: string;
   created_at: string;
   author: PostAuthor;
+  likes_count: number;
+  is_liked?: boolean;
   tags: Tag[];
 }
 
@@ -32,7 +34,7 @@ export interface CreatePostPayload {
   image: File;
 }
 
-export type PostsSort = "new" | "old";
+export type PostsSort = "new" | "old" | "likes";
 
 export interface GetPostsParams {
   page?: number;
@@ -45,6 +47,18 @@ export interface GetPostsParams {
 export interface PaginatedPosts {
   items: Post[];
   total: number;
+}
+
+export interface LikePost {
+  postId: number;
+  liked: boolean;
+  likesCount: number;
+}
+
+interface LikePostResponse {
+  post_id: number;
+  liked: boolean;
+  likes_count: number;
 }
 
 export interface UserPostsResponse {
@@ -74,6 +88,16 @@ export const createPost = async (data: CreatePostPayload): Promise<Post> => {
 
   const response = await apiClient.post<Post>("/posts", formData);
   return response.data;
+};
+
+export const changeLikePost = async (id: number): Promise<LikePost> => {
+  const response = await apiClient.post<LikePostResponse>(`/posts/${id}/like`);
+
+  return {
+    postId: response.data.post_id,
+    liked: response.data.liked,
+    likesCount: response.data.likes_count,
+  };
 };
 
 export const getPosts = async ({
@@ -114,19 +138,19 @@ export const getPostById = async (id: number): Promise<Post> => {
 };
 
 export const getUserPosts = async ({
-  username,
-  page = 1,
-  limit = 24,
-  sort,
-  signal,
-}: GetUserPostsParams): Promise<UserPostsResponse> => {
+                                     username,
+                                     page = 1,
+                                     limit = 24,
+                                     sort,
+                                     signal,
+                                   }: GetUserPostsParams): Promise<UserPostsResponse> => {
   const response = await apiClient.get<UserPostsResponse>(
     `/posts/user/${encodeURIComponent(username)}`,
     {
       params: {
         page,
         limit,
-        ...(sort ? { sort } : {}),
+        ...(sort ? {sort} : {}),
       },
       signal,
     },

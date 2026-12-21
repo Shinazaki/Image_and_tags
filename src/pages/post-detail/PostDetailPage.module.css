@@ -128,6 +128,101 @@
   white-space: pre-line;
 }
 
+.likes_row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0 2px;
+}
+
+.like_button,
+.likes_static {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border: 1.5px solid #3aa7a3;
+  border-radius: 999px;
+  background: #fff;
+  color: #1b7f7a;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  user-select: none;
+}
+
+.like_button {
+  position: relative;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.2s ease, border-color 0.2s ease,
+  color 0.2s ease, box-shadow 0.2s ease, transform 0.1s ease;
+}
+
+.like_button:hover:not(:disabled) {
+  background: #f0faf9;
+  border-color: #2f8f8b;
+}
+
+.like_button:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.like_button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(58, 167, 163, 0.25);
+}
+
+.like_button:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+
+.like_button_active,
+.like_button_active:hover:not(:disabled) {
+  border-color: #e5484d;
+  background: #e5484d;
+  color: #fff;
+}
+
+.like_button_active:hover:not(:disabled) {
+  border-color: #c93c40;
+  background: #c93c40;
+}
+
+.like_button_active:focus-visible {
+  box-shadow: 0 0 0 3px rgba(229, 72, 77, 0.25);
+}
+
+.like_heart {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+  transition: transform 0.15s ease;
+}
+
+.like_button_active .like_heart {
+  transform: scale(1.08);
+}
+
+.like_button:active .like_heart {
+  transform: scale(0.85);
+}
+
+.likes_count {
+  font-variant-numeric: tabular-nums;
+}
+
+.likes_static {
+  border-color: #d5ecea;
+  background: #f4fbfa;
+  color: #3aa7a3;
+  cursor: default;
+}
+
 .tags {
   display: flex;
   flex-wrap: wrap;
@@ -163,10 +258,6 @@
 .ban_button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
-}
-
-.actions {
-  padding-top: 8px;
 }
 
 .delete_button,
@@ -288,6 +379,29 @@
 
   .title {
     font-size: 1.25rem;
+  }
+
+  .likes_row {
+    gap: 8px;
+    margin-top: 2px;
+  }
+
+  .like_button,
+  .likes_static {
+    padding: 5px 11px;
+    gap: 5px;
+    font-size: 14px;
+  }
+
+  .like_button::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+  }
+
+  .like_heart {
+    width: 15px;
+    height: 15px;
   }
 
   .sidebar {

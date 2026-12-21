@@ -1,9 +1,14 @@
 import {Link, useNavigate, useParams} from "react-router-dom";
-import {type FormEvent, useEffect, useState} from "react";
+import {useEffect, useState} from "react";
 import {usePost} from "../../hooks/usePost";
 import {useAuth} from "../../auth/AuthContext";
 import {getRequestErrorMessage} from "../../api/errors";
-import {deletePost, getRandomPosts, type Post} from "../../api/posts";
+import {
+  changeLikePost,
+  deletePost,
+  getRandomPosts,
+  type Post,
+} from "../../api/posts";
 import {setTagBan} from "../../api/tags";
 import styles from "./PostDetailPage.module.css";
 import {CurrentUser} from "../../api/auth.ts";
@@ -21,6 +26,24 @@ const formatDate = (value: string): string =>
     month: "long",
     year: "numeric",
   }).format(new Date(value));
+
+const HeartIcon = ({filled}: {filled: boolean}) => (
+  <svg
+    className={styles.like_heart}
+    viewBox="0 0 24 24"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <path
+      d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z"
+      fill={filled ? "currentColor" : "none"}
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
 
 const StateView = ({text, error, onRetry}: { text?: string; error?: string; onRetry?: () => void }) => (
   <div className={styles.post_page}>
@@ -52,6 +75,10 @@ export const PostDetailPage = () => {
   const [banningTagId, setBanningTagId] = useState<number | null>(null);
   const [randomPosts, setRandomPosts] = useState<Post[]>([]);
   const [isRandomLoading, setIsRandomLoading] = useState(true);
+
+  const [likesCount, setLikesCount] = useState<number>(0);
+  const [isLiked, setIsLiked] = useState(false);
+  const [isLiking, setIsLiking] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -90,6 +117,13 @@ export const PostDetailPage = () => {
   }, [user]);
 
   useEffect(() => setActionError(null), [postId]);
+
+  useEffect(() => {
+    if (post) {
+      setLikesCount(post.likes_count ?? 0);
+      setIsLiked(Boolean(post.is_liked));
+    }
+  }, [post]);
 
   if (isLoading) return <StateView text="Загрузка..."/>;
   if (error) return <StateView error={error} onRetry={retry}/>;
@@ -130,6 +164,32 @@ export const PostDetailPage = () => {
       setActionError(getRequestErrorMessage(err));
     } finally {
       setBanningTagId(null);
+    }
+  };
+
+  const handleToggleLike = async () => {
+    if (!user || isLiking) return;
+
+    setIsLiking(true);
+    setActionError(null);
+
+    const nextLiked = !isLiked;
+
+    setIsLiked(nextLiked);
+    setLikesCount((count) => Math.max(0, count + (nextLiked ? 1 : -1)));
+
+    try {
+      const result = await changeLikePost(post.id);
+      setIsLiked(result.liked);
+      setLikesCount(result.likesCount);
+    } catch (err) {
+      setIsLiked(!nextLiked);
+      setLikesCount((count) =>
+        Math.max(0, count + (nextLiked ? -1 : 1)),
+      );
+      setActionError(getRequestErrorMessage(err));
+    } finally {
+      setIsLiking(false);
     }
   };
 
@@ -179,12 +239,36 @@ export const PostDetailPage = () => {
               <h1 className={styles.title}>{post.name}</h1>
               {post.description && <p className={styles.description}>{post.description}</p>}
 
+              <div className={styles.likes_row}>
+                {user ? (
+                  <button
+                    type="button"
+                    className={`${styles.like_button} ${isLiked ? styles.like_button_active : ""}`}
+                    disabled={isLiking}
+                    onClick={() => void handleToggleLike()}
+                    aria-label={isLiked ? "Убрать лайк" : "Поставить лайк"}
+                    aria-pressed={isLiked}
+                  >
+                    <HeartIcon filled={isLiked}/>
+                    <span className={styles.likes_count}>{likesCount}</span>
+                  </button>
+                ) : (
+                  <span
+                    className={styles.likes_static}
+                    title="Войдите, чтобы поставить лайк"
+                  >
+                    <HeartIcon filled={false}/>
+                    <span className={styles.likes_count}>{likesCount}</span>
+                  </span>
+                )}
+              </div>
+
               {visibleTags.length > 0 && (
                 <div className={styles.tags}>
                   {visibleTags.map((tag) => (
-                    <Link to={"/?q=" + tag.name}>
-                      <span key={tag.id} className={styles.tag}>
-                      #{tag.name}
+                    <Link to={"/?q=" + tag.name} key={tag.id}>
+                      <span className={styles.tag}>
+                        #{tag.name}
                         {isAdmin && (
                           <button
                             type="button"
@@ -197,9 +281,8 @@ export const PostDetailPage = () => {
                             ×
                           </button>
                         )}
-                    </span>
+                      </span>
                     </Link>
-
                   ))}
                 </div>
               )}

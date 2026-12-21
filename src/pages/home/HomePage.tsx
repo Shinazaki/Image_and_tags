@@ -10,6 +10,11 @@ import {useEffect, useRef, type ChangeEvent} from "react";
 
 const SKELETON_COUNT = 9;
 
+const SORT_VALUES: PostsSort[] = ["new", "old", "likes"];
+
+const isPostsSort = (value: string | null): value is PostsSort =>
+  value !== null && (SORT_VALUES as string[]).includes(value);
+
 export const HomePage = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -18,19 +23,21 @@ export const HomePage = () => {
   const mascotRef = useRef<HTMLImageElement>(null);
 
   const query = (searchParams.get("q") ?? "").trim().slice(0, 128);
-  const sort: PostsSort = searchParams.get("sort") === "old" ? "old" : "new";
+  const sortParam = searchParams.get("sort");
+  const sort: PostsSort = isPostsSort(sortParam) ? sortParam : "new";
 
-  const {posts, total, isLoading, error, hasMore, loadMore, retry} =
+  const {posts, isLoading, error, hasMore, loadMore, retry} =
     usePostsFeed({query, sort});
 
   const handleSortChange = (event: ChangeEvent<HTMLSelectElement>) => {
-    const nextSort: PostsSort = event.target.value === "old" ? "old" : "new";
+    const value = event.target.value;
+    const nextSort: PostsSort = isPostsSort(value) ? value : "new";
     const nextParams = new URLSearchParams(searchParams);
 
-    if (nextSort === "old") {
-      nextParams.set("sort", "old");
-    } else {
+    if (nextSort === "new") {
       nextParams.delete("sort");
+    } else {
+      nextParams.set("sort", nextSort);
     }
 
     setSearchParams(nextParams);
@@ -117,6 +124,7 @@ export const HomePage = () => {
             <select value={sort} onChange={handleSortChange}>
               <option value="new">Сначала новые</option>
               <option value="old">Сначала старые</option>
+              <option value="likes">По лайкам</option>
             </select>
           </label>
         </div>
