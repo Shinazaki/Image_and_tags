@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getRequestErrorMessage } from "../api/errors";
 import { getPosts, type Post, type PostsSort } from "../api/posts";
+import { clearScrollPositions } from "../utils/scrollMemory";
 
 const PAGE_SIZE = 24;
 const EMPTY_POSTS: Post[] = [];
@@ -25,19 +26,27 @@ interface FeedState {
 
 const getFeedKey = (query: string, sort: PostsSort) => `${sort}\u0000${query}`;
 
+const feedCache = new Map<string, FeedState>();
+
+export const invalidatePostsFeedCache = () => {
+  feedCache.clear();
+  clearScrollPositions();
+};
+
 export const usePostsFeed = ({
   query = "",
   sort = "new",
 }: UsePostsFeedParams = {}) => {
   const key = getFeedKey(query, sort);
+  const cachedFeed = feedCache.get(key);
 
-  const [feed, setFeed] = useState<FeedState>(() => ({
+  const [feed, setFeed] = useState<FeedState>(() => cachedFeed ?? {
     key,
     posts: [],
     total: 0,
     page: 0,
-  }));
-  const [isLoading, setIsLoading] = useState(true);
+  });
+  const [isLoading, setIsLoading] = useState(!cachedFeed);
   const [error, setError] = useState<string | null>(null);
 
   const requestSeqRef = useRef(0);
@@ -121,7 +130,19 @@ export const usePostsFeed = ({
   );
 
   useEffect(() => {
-    void requestPage(1, true, { key, query, sort });
+    const cached = feedCache.get(key);
+
+    if (cached) {
+      requestSeqRef.current += 1;
+      abortRef.current?.abort();
+      abortRef.current = null;
+      loadingRef.current = false;
+      setFeed(cached);
+      setIsLoading(false);
+      setError(null);
+    } else {
+      void requestPage(1, true, { key, query, sort });
+    }
 
     return () => {
       requestSeqRef.current += 1;
@@ -130,6 +151,12 @@ export const usePostsFeed = ({
       loadingRef.current = false;
     };
   }, [key, query, sort, requestPage]);
+
+  useEffect(() => {
+    if (feed.key === key && feed.posts.length > 0) {
+      feedCache.set(feed.key, feed);
+    }
+  }, [feed, key]);
 
   const isCurrent = feed.key === key;
   const posts = isCurrent ? feed.posts : EMPTY_POSTS;

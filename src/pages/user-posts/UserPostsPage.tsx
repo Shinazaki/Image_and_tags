@@ -6,6 +6,8 @@ import type { PostsSort } from "../../api/posts";
 import { deleteUserByAdmin, getCurrentUser } from "../../api/profile";
 import { useAuth } from "../../auth/AuthContext";
 import { PostCard } from "../../components/common/post-card/PostCard";
+import { invalidatePostsFeedCache } from "../../hooks/usePostsFeed";
+import { useBackToFeed } from "../../hooks/useBackToFeed";
 import { useUserPosts } from "../../hooks/useUserPosts";
 import NotFoundPage from "../not-found/NotFoundPage";
 import styles from "./UserPostsPage.module.css";
@@ -16,6 +18,7 @@ const DEFAULT_AVATAR = "/images/rook_left.png";
 export const UserPostsPage = () => {
   const { username = "" } = useParams();
   const navigate = useNavigate();
+  const backToFeed = useBackToFeed();
   const [searchParams, setSearchParams] = useSearchParams();
   const { user } = useAuth();
   const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null);
@@ -87,6 +90,7 @@ export const UserPostsPage = () => {
 
     try {
       await deleteUserByAdmin(profile.id);
+      invalidatePostsFeedCache();
       navigate("/", { replace: true });
     } catch (err) {
       setActionError(getRequestErrorMessage(err));
@@ -98,7 +102,14 @@ export const UserPostsPage = () => {
   return (
     <div className={styles.user_posts_page}>
       <div className={styles.content_wrapper}>
-        <Link to="/" className={styles.back_link}>
+        <Link
+          to="/"
+          className={styles.back_link}
+          onClick={(event) => {
+            event.preventDefault();
+            backToFeed();
+          }}
+        >
           <span aria-hidden="true">←</span> Назад к ленте
         </Link>
 

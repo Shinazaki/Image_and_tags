@@ -3,6 +3,7 @@ import { Navigate, useNavigate } from "react-router-dom";
 import { getRequestErrorMessage } from "../../api/errors";
 import { createPost } from "../../api/posts";
 import { useAuth } from "../../auth/AuthContext";
+import { invalidatePostsFeedCache } from "../../hooks/usePostsFeed";
 import styles from "./CreatePostPage.module.css";
 
 const ALLOWED_IMAGE_TYPES = [
@@ -134,6 +135,7 @@ const CreatePostPage = () => {
         tags,
         image,
       });
+      invalidatePostsFeedCache();
       navigate("/");
       if (fileInputRef.current) {
         fileInputRef.current.value = "";

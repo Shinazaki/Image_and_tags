@@ -1,4 +1,4 @@
-import {useEffect} from "react";
+import {useLayoutEffect, useRef} from "react";
 import {BrowserRouter, Routes, Route, useLocation} from "react-router-dom";
 import LoginPage from "./pages/login/LoginPage";
 import RegisterPage from "./pages/register/RegisterPage";
@@ -13,13 +13,29 @@ import {Footer} from "./components/layout/footer/Footer";
 import AboutUsPage from "./pages/about-us/AboutUsPage";
 import {AccountPage} from "./pages/account/AccountPage.tsx";
 import {UserPostsPage} from "./pages/user-posts/UserPostsPage";
+import {getScrollPosition} from "./utils/scrollMemory";
 
-function ScrollToTop() {
-  const {pathname} = useLocation();
+function ScrollManager() {
+  const location = useLocation();
+  const prevPathnameRef = useRef<string | null>(null);
 
-  useEffect(() => {
-    window.scrollTo({top: 0, left: 0, behavior: "instant"});
-  }, [pathname]);
+  useLayoutEffect(() => {
+    const prevPathname = prevPathnameRef.current;
+    prevPathnameRef.current = location.pathname;
+
+    if (prevPathname === location.pathname) {
+      return;
+    }
+
+    const savedPosition =
+      location.pathname === "/" ? getScrollPosition(location.key) : undefined;
+
+    window.scrollTo({
+      top: savedPosition ?? 0,
+      left: 0,
+      behavior: "instant",
+    });
+  }, [location.pathname, location.key]);
 
   return null;
 }
@@ -27,7 +43,7 @@ function ScrollToTop() {
 function App() {
   return (
     <BrowserRouter>
-      <ScrollToTop/>
+      <ScrollManager/>
       <AuthProvider>
         <main>
           <Header/>

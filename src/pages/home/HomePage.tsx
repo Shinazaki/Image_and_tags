@@ -1,8 +1,10 @@
 import styles from "./HomePage.module.css";
-import {useNavigate, useSearchParams} from "react-router-dom";
+import {useLocation, useNavigate, useSearchParams} from "react-router-dom";
 import {useAuth} from "../../auth/AuthContext";
 import {PostCard} from "../../components/common/post-card/PostCard";
 import {usePostsFeed} from "../../hooks/usePostsFeed";
+import {rememberFeedHistoryEntry} from "../../hooks/useBackToFeed";
+import {saveScrollPosition} from "../../utils/scrollMemory";
 import type {PostsSort} from "../../api/posts";
 import {useEffect, useRef, type ChangeEvent} from "react";
 
@@ -10,6 +12,7 @@ const SKELETON_COUNT = 9;
 
 export const HomePage = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const {user} = useAuth();
   const mascotRef = useRef<HTMLImageElement>(null);
@@ -32,6 +35,21 @@ export const HomePage = () => {
 
     setSearchParams(nextParams);
   };
+
+  useEffect(() => {
+    rememberFeedHistoryEntry();
+  }, [location.key]);
+
+  useEffect(() => {
+    const save = () => saveScrollPosition(location.key, window.scrollY);
+
+    save();
+    window.addEventListener("scroll", save, {passive: true});
+
+    return () => {
+      window.removeEventListener("scroll", save);
+    };
+  }, [location.key]);
 
   useEffect(() => {
     const mascot = mascotRef.current;

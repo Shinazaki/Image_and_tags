@@ -8,6 +8,8 @@ import {setTagBan} from "../../api/tags";
 import styles from "./PostDetailPage.module.css";
 import {CurrentUser} from "../../api/auth.ts";
 import {getCurrentUser} from "../../api/profile.ts";
+import {invalidatePostsFeedCache} from "../../hooks/usePostsFeed";
+import {useBackToFeed} from "../../hooks/useBackToFeed";
 import NotFoundPage from "../not-found/NotFoundPage";
 
 const SIDEBAR_CARD_COUNT = 8;
@@ -39,6 +41,7 @@ export const PostDetailPage = () => {
   const {id} = useParams();
   const postId = Number(id);
   const navigate = useNavigate();
+  const backToFeed = useBackToFeed();
   const {user} = useAuth();
 
   const {post, isLoading, isNotFound, error, retry} = usePost(postId);
@@ -105,6 +108,7 @@ export const PostDetailPage = () => {
 
     try {
       await deletePost(post.id);
+      invalidatePostsFeedCache();
       navigate("/", {replace: true});
     } catch (err) {
       setActionError(getRequestErrorMessage(err));
@@ -132,7 +136,14 @@ export const PostDetailPage = () => {
   return (
     <div className={styles.post_page}>
       <div className={styles.content_wrapper}>
-        <Link to="/" className={styles.back_link}>
+        <Link
+          to="/"
+          className={styles.back_link}
+          onClick={(event) => {
+            event.preventDefault();
+            backToFeed();
+          }}
+        >
           <span aria-hidden="true">←</span> Назад к ленте
         </Link>
 
